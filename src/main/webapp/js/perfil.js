@@ -26,94 +26,100 @@ async function carregarPerfil() {
             const texto = await resposta.text();
 
             throw new Error(
-                "O servidor não retornou JSON. Resposta: " +
-                texto.substring(0, 200)
-            );
+                    "O servidor não retornou JSON. Resposta: " +
+                    texto.substring(0, 200)
+                    );
         }
 
         const atleta = await resposta.json();
 
+        atualizarTexto(
+                "oportunidadesRecebidas",
+                atleta.oportunidadesRecebidas ?? 0,
+                "0"
+                );
+
         if (!resposta.ok) {
             throw new Error(
-                atleta.mensagem || "Não foi possível carregar o perfil."
-            );
+                    atleta.mensagem || "Não foi possível carregar o perfil."
+                    );
         }
 
         atualizarTexto("nomePerfil", atleta.nome, "Atleta");
         atualizarNomeCabecalho(atleta.nome);
 
         atualizarTexto(
-            "posicao",
-            atleta.posicaoPrincipal,
-            "Não informada"
-        );
+                "posicao",
+                atleta.posicaoPrincipal,
+                "Não informada"
+                );
 
         atualizarTexto(
-            "posicaoCabecalho",
-            atleta.posicaoPrincipal,
-            "Não informada"
-        );
+                "posicaoCabecalho",
+                atleta.posicaoPrincipal,
+                "Não informada"
+                );
 
         atualizarTexto(
-            "categoria",
-            atleta.categoria,
-            "Não informada"
-        );
+                "categoria",
+                atleta.categoria,
+                "Não informada"
+                );
 
         atualizarTexto(
-            "categoriaCabecalho",
-            atleta.categoria,
-            "Não informada"
-        );
+                "categoriaCabecalho",
+                atleta.categoria,
+                "Não informada"
+                );
 
         atualizarTexto(
-            "peDominante",
-            atleta.peDominante,
-            "Não informado"
-        );
+                "peDominante",
+                atleta.peDominante,
+                "Não informado"
+                );
 
         atualizarTexto(
-            "altura",
-            formatarMedida(atleta.altura, "m"),
-            "Não informada"
-        );
+                "altura",
+                formatarMedida(atleta.altura, "m"),
+                "Não informada"
+                );
 
         atualizarTexto(
-            "peso",
-            formatarMedida(atleta.peso, "kg"),
-            "Não informado"
-        );
+                "peso",
+                formatarMedida(atleta.peso, "kg"),
+                "Não informado"
+                );
 
         atualizarTexto(
-            "nivel",
-            formatarNivel(atleta.nivel),
-            "Não informado"
-        );
+                "nivel",
+                formatarNivel(atleta.nivel),
+                "Não informado"
+                );
 
         atualizarTexto(
-            "ranking",
-            atleta.numeroCamisa,
-            "--"
-        );
+                "ranking",
+                atleta.numeroCamisa,
+                "--"
+                );
 
         const cidade = String(atleta.cidade || "").trim();
         const estado = String(atleta.estado || "").trim();
 
         const localizacao = [cidade, estado]
-            .filter(valor => valor !== "")
-            .join(" - ");
+                .filter(valor => valor !== "")
+                .join(" - ");
 
         atualizarTexto(
-            "cidadeEstado",
-            localizacao,
-            "Localização não informada"
-        );
+                "cidadeEstado",
+                localizacao,
+                "Localização não informada"
+                );
 
         atualizarTexto(
-            "bio",
-            atleta.bio,
-            "Nenhuma biografia cadastrada."
-        );
+                "bio",
+                atleta.bio,
+                "Nenhuma biografia cadastrada."
+                );
 
         atualizarAvatar(atleta.nome);
 
@@ -127,10 +133,10 @@ async function carregarPerfil() {
         atualizarTexto("nomePerfil", "Erro ao carregar perfil");
         atualizarNomeCabecalho("Erro ao carregar perfil");
         atualizarTexto(
-            "bio",
-            erro.message,
-            "Não foi possível carregar os dados."
-        );
+                "bio",
+                erro.message,
+                "Não foi possível carregar os dados."
+                );
     }
 }
 
@@ -143,8 +149,8 @@ function atualizarTexto(id, valor, padrao = "Não informado") {
     }
 
     const texto = valor === null || valor === undefined
-        ? ""
-        : String(valor).trim();
+            ? ""
+            : String(valor).trim();
 
     elemento.textContent = texto || padrao;
 }
@@ -162,18 +168,18 @@ function atualizarNomeCabecalho(nome) {
         elemento.firstChild.nodeValue = texto + "\n";
     } else {
         elemento.insertBefore(
-            document.createTextNode(texto + "\n"),
-            elemento.firstChild
-        );
+                document.createTextNode(texto + "\n"),
+                elemento.firstChild
+                );
     }
 }
 
 function formatarMedida(valor, unidade) {
     if (
-        valor === null ||
-        valor === undefined ||
-        String(valor).trim() === ""
-    ) {
+            valor === null ||
+            valor === undefined ||
+            String(valor).trim() === ""
+            ) {
         return "";
     }
 
@@ -191,10 +197,10 @@ function formatarMedida(valor, unidade) {
 
 function formatarNivel(valor) {
     if (
-        valor === null ||
-        valor === undefined ||
-        String(valor).trim() === ""
-    ) {
+            valor === null ||
+            valor === undefined ||
+            String(valor).trim() === ""
+            ) {
         return "";
     }
 
@@ -207,14 +213,14 @@ function atualizarAvatar(nome) {
     }
 
     const partes = String(nome || "Atleta")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
 
     avatar.textContent = partes
-        .slice(0, 2)
-        .map(parte => parte.charAt(0).toUpperCase())
-        .join("") || "AT";
+            .slice(0, 2)
+            .map(parte => parte.charAt(0).toUpperCase())
+            .join("") || "AT";
 
     avatar.style.backgroundImage = "";
     avatar.style.backgroundSize = "";
@@ -238,8 +244,8 @@ async function carregarFotoSalva() {
 
         if (!resposta.ok) {
             throw new Error(
-                `Não foi possível carregar a foto. HTTP ${resposta.status}.`
-            );
+                    `Não foi possível carregar a foto. HTTP ${resposta.status}.`
+                    );
         }
 
         const tipo = resposta.headers.get("content-type") || "";

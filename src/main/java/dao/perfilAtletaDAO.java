@@ -1,4 +1,3 @@
-
 package dao;
 
 import connection.ConnectionFactory;
@@ -23,8 +22,7 @@ public class perfilAtletaDAO {
                 + "foto_perfil, bio "
                 + "FROM Atletas WHERE email = ?";
 
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionFactory.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, email.trim());
 
@@ -45,8 +43,8 @@ public class perfilAtletaDAO {
                 dados.put("nome", rs.getString("nome"));
                 dados.put("cpf", rs.getString("cpf"));
 
-                java.sql.Date nascimento =
-                        rs.getDate("data_nascimento");
+                java.sql.Date nascimento
+                        = rs.getDate("data_nascimento");
 
                 dados.put("dataNascimento",
                         nascimento == null ? "" : nascimento.toString());
@@ -140,8 +138,7 @@ public class perfilAtletaDAO {
                     "Nome e e-mail são obrigatórios.");
         }
 
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionFactory.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             System.out.println("Banco conectado: " + conn.getCatalog());
 
@@ -215,5 +212,25 @@ public class perfilAtletaDAO {
         } else {
             stmt.setInt(indice, Integer.parseInt(valor.toString()));
         }
+    }
+
+    public int contarOportunidadesRecebidas(int idAtleta) throws SQLException {
+
+        String sql = "SELECT COUNT(*) "
+                + "FROM oportunidade "
+                + "WHERE atleta_destinatario_id = ?";
+
+        try (Connection conn = ConnectionFactory.getConnection(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, idAtleta);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+
+        return 0;
     }
 }

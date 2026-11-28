@@ -1,4 +1,3 @@
-
 package controller;
 
 import com.google.gson.Gson;
@@ -20,8 +19,8 @@ import java.util.Map;
 
 @WebServlet("/perfilAtleta")
 @MultipartConfig(
-    maxFileSize = 5 * 1024 * 1024,
-    maxRequestSize = 6 * 1024 * 1024
+        maxFileSize = 5 * 1024 * 1024,
+        maxRequestSize = 6 * 1024 * 1024
 )
 public class perfilAtletaController extends HttpServlet {
 
@@ -60,6 +59,11 @@ public class perfilAtletaController extends HttpServlet {
             }
 
             int idAtleta = fotoDAO.buscarIdPorEmail(email);
+
+            int oportunidadesRecebidas
+                    = dao.contarOportunidadesRecebidas(idAtleta);
+
+            dados.put("oportunidadesRecebidas", oportunidadesRecebidas);
 
             if (idAtleta > 0) {
                 byte[] foto = fotoDAO.buscarFoto(idAtleta);
