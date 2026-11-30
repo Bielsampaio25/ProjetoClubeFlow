@@ -1,6 +1,7 @@
 package controller;
 
 import dao.clubeDAO;
+import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,12 +16,14 @@ import java.util.Map;
 public class perfilClubeController extends HttpServlet {
 
     private final clubeDAO clubeDAO = new clubeDAO();
+    private final Gson gson = new Gson();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
         response.setContentType("application/json;charset=UTF-8");
+        response.setHeader("Cache-Control", "no-store");
 
         HttpSession session = request.getSession(false);
 
@@ -42,7 +45,8 @@ public class perfilClubeController extends HttpServlet {
         }
 
         try {
-            Map<String, Object> clube = clubeDAO.buscarDadosClubePorEmail(email);
+            Long clubeId = clubeDAO.buscarIdPorEmail(email);
+            Map<String, Object> clube = clubeId == null ? Map.of() : clubeDAO.buscarPerfilClubeCompleto(clubeId);
 
             if (clube.isEmpty()) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
@@ -50,7 +54,7 @@ public class perfilClubeController extends HttpServlet {
                 return;
             }
 
-            response.getWriter().write(gerarJSON(clube));
+            response.getWriter().write(gson.toJson(clube));
 
         } catch (SQLException e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);

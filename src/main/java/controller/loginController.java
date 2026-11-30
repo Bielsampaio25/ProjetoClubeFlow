@@ -48,12 +48,12 @@ public class loginController extends HttpServlet {
                 session.setAttribute("tipoUsuario", "atleta");
 
                 response.sendRedirect(
-                    request.getContextPath()
-                    + "/pages/dashboard-atleta.html"
+                        request.getContextPath()
+                        + "/pages/dashboard-atleta.html"
                 );
 
                 return;
-            }else{
+            } else {
                 System.out.println("Login do atleta mal sucedido");
             }
 
@@ -66,28 +66,37 @@ public class loginController extends HttpServlet {
                 session.setAttribute("email", clube.getEmail());
                 session.setAttribute("tipoUsuario", "clube");
 
+                System.out.println("===== LOGIN CLUBE =====");
+                System.out.println("Sessão criada: " + session.getId());
+                System.out.println("Tipo: " + session.getAttribute("tipoUsuario"));
+                System.out.println("Email presente: " + (session.getAttribute("email") != null));
+                System.out.println("=======================");
+
+                session.setAttribute("email", clube.getEmail());
+                session.setAttribute("tipoUsuario", "clube");
+
                 response.sendRedirect(
-                    request.getContextPath()
-                    + "/pages/dashboard-clube.html"
+                        request.getContextPath()
+                        + "/pages/dashboard-clube.html"
                 );
 
                 return;
-            }else{
+            } else {
                 System.out.println("Login do clube mal sucedido");
             }
 
             response.sendRedirect(
-                request.getContextPath() + "/login.html?erro=credenciais"
+                    request.getContextPath() + "/login.html?erro=credenciais"
             );
 
         } catch (RuntimeException e) {
 
             getServletContext().log(
-                "Erro durante a autenticação.", e
+                    "Erro durante a autenticação.", e
             );
 
             response.sendRedirect(
-                request.getContextPath() + "/login.html?erro=servidor"
+                    request.getContextPath() + "/login.html?erro=servidor"
             );
         }
     }
