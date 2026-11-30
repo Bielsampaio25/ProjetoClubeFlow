@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="../css/colors.css">
         <link rel="stylesheet" href="../css/style.css">
         <link rel="stylesheet" href="../css/banco-talentos.css">
+        <link rel="stylesheet" href="../css/banco-talentos-dinamico.css">
     </head>
 
     <body>
@@ -64,18 +65,16 @@
                             <div class="field">
                                 <label>Posição</label>
                                 <select id="posicao">
-                                    <option value="atacante">Atacante</option>
-                                    <option value="meio-campista">Meio-campo</option>
-                                    <option value="defensor">Defensor</option>
-                                    <option value="goleiro">Goleiro</option>
+                                    <option value="">Todas</option><option value="Atacante">Atacante</option>
+                                    <option value="Meio-campista">Meio-campo</option>
+                                    <option value="Defensor">Defensor</option>
+                                    <option value="Goleiro">Goleiro</option>
                                 </select>
                             </div>
                             <div class="field">
                                 <label>Categoria</label>
                                 <select id="categoria">
-                                    <option value="">
-                                        Selecione uma opção
-                                    </option>
+                                    <option value="">Todas</option>
 
                                     <option value="Sub-11">
                                         Sub-11
@@ -105,12 +104,12 @@
                             </div>
                             <div class="field">
                                 <label>Idade</label>
-                                <input type="range" min="10" max="40" id="idade">
+                                <input type="range" min="10" max="40" value="40" id="idade">
                             </div>
                             <div class="field">
                                 <label>Características técnicas</label>
 
-                                <div class="filter-options">
+                                <div class="filter-options" id="filtrosCaracteristicas">
                                     <label class="filter-option">
                                         <input type="checkbox" name="caracteristicas" value="velocidade">
                                         <span>Velocidade</span>
@@ -142,85 +141,20 @@
                                     </label>
                                 </div>
                             </div>
-                            <a class="btn primary" style="width:100%;justify-content:center" href="#">Aplicar filtros</a>
-                            <a class="btn" style="width:100%;justify-content:center;margin-top:8px" href="#">Limpar</a>
+                            <button class="btn primary" style="width:100%;justify-content:center" type="button" id="btnAplicarFiltros">Aplicar filtros</button>
+                            <button class="btn" style="width:100%;justify-content:center;margin-top:8px" type="button" id="btnLimparFiltros">Limpar</button>
                         </aside>
                         <section>
-                            <div class="notice" style="margin-bottom:14px">128 atletas encontrados · ordenado por relevância
-                            </div>
-                            <div class="talent-grid">
-                                <article class="card talent">
-                                    <div class="talent-avatar">AB</div>
-                                    <div>
-                                        <h3 id="nome">Ana Beatriz Lima</h3>
-                                        <p><span id="posicao">Atacante</span> · <span id="categoria">Sub-20</span><br>📍 <span id="cidade">Campinas</span> · <span id="idade">18</span> anos<br><span class="tag lime" id="caracteristicasTecnicas">Velocidade ·
-                                                Drible</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score" id="score">94</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
-                                <article class="card talent">
-                                    <div class="talent-avatar">MS</div>
-                                    <div>
-                                        <h3>Miguel Santos</h3>
-                                        <p>Meio-campo · Sub-17<br>📍 Niterói · 16 anos<br><span class="tag lime">Passe ·
-                                                Drible</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score">89</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
-                                <article class="card talent">
-                                    <div class="talent-avatar">LM</div>
-                                    <div>
-                                        <h3>Luiza Martins</h3>
-                                        <p>Defensora · Sub-20<br>📍 Santos · 19 anos<br><span
-                                                class="tag lime">Resistência</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score">87</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
-                                <article class="card talent">
-                                    <div class="talent-avatar">CH</div>
-                                    <div>
-                                        <h3>Caio Henrique</h3>
-                                        <p>Goleiro · Sub-20<br>📍 Belo Horizonte · 18 anos<br><span
-                                                class="tag lime">1x1</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score">86</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
-                                <article class="card talent">
-                                    <div class="talent-avatar">PA</div>
-                                    <div>
-                                        <h3>Pedro Augusto</h3>
-                                        <p>Atacante · Sub-17<br>📍 Sorocaba · 16 anos<br><span
-                                                class="tag lime">Finalização</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score">82</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
-                                <article class="card talent">
-                                    <div class="talent-avatar">SR</div>
-                                    <div>
-                                        <h3>Sofia Ribeiro</h3>
-                                        <p>Meio-campo · Sub-15<br>📍 Curitiba · 14 anos<br><span class="tag lime">Passe ·
-                                                Velocidade</span></p>
-                                    </div>
-                                    <div>
-                                        <div class="score">84</div><a class="btn" href="perfil-talento.html">Ver</a>
-                                    </div>
-                                </article>
+                            
+                            <div class="notice" id="statusTalentos">Carregando atletas...</div>
+                        <div class="talent-grid" id="listaTalentos"></div>
                             </div>
                         </section>
                     </div>
                 </section>
             </main>
             <script src="../js/account-clube.js"></script>
+    <script src="../js/bancoTalentos.js"></script>
         </div>
     </body>
 
