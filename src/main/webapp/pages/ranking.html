@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="../css/colors.css">
         <link rel="stylesheet" href="../css/style.css">
         <link rel="stylesheet" href="../css/ranking.css">
+        <link rel="stylesheet" href="../css/banco-talentos-dinamico.css">
     </head>
 
     <body>
@@ -50,8 +51,18 @@
                             <p>Atletas que mais se destacam dentro da plataforma.</p>
                         </div>
                     </div>
-                    <div class="tabs"><a class="active" href="#">Geral</a><a href="#">Do clube</a><a href="#">Por
-                            categoria</a><a href="#">Por posição</a></div>
+                    <div class="tabs ranking-filters">
+                        <button class="filtro-btn ativo" type="button" data-tipo="GERAL">Geral</button>
+                        <button class="filtro-btn" type="button" data-tipo="DO_CLUBE">Do clube</button>
+                        <button class="filtro-btn" type="button" data-tipo="POR_CATEGORIA">Por categoria</button>
+                        <button class="filtro-btn" type="button" data-tipo="POR_POSICAO">Por posição</button>
+                    </div>
+                    <div class="ranking-selects">
+                        <label>Categoria <select id="selectCategoria"><option value="TODAS">Todas</option></select></label>
+                        <label>Posição <select id="selectPosicao"><option value="TODAS">Todas</option></select></label>
+                        <button class="btn" id="btnAtualizarRanking" type="button">Atualizar</button>
+                    </div>
+                    <div id="statusMensagem" class="status-banner oculto"></div>
                     <div class="card">
                         <table class="table">
                             <thead>
@@ -65,58 +76,13 @@
                                     <th>ENGAJ.</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="rank">01</td>
-                                    <td id="nome"><b>Gabriel Almeida</b></td>
-                                    <td id="categoria">Sub-20</td>
-                                    <td id=posicao>Atacante</td>
-                                    <td id="XP">1.240</td>
-                                    <td id="nivel">18</td>
-                                    <td id="engajamento">92%</td>
-                                </tr>
-                                <tr>
-                                    <td class="rank">02</td>
-                                    <td><b>Lucas Oliveira</b></td>
-                                    <td>Sub-20</td>
-                                    <td>Meio-campo</td>
-                                    <td>1.180</td>
-                                    <td>17</td>
-                                    <td>89%</td>
-                                </tr>
-                                <tr>
-                                    <td class="rank">03</td>
-                                    <td><b>João Santos</b></td>
-                                    <td>Sub-17</td>
-                                    <td>Atacante</td>
-                                    <td>1.090</td>
-                                    <td>16</td>
-                                    <td>86%</td>
-                                </tr>
-                                <tr>
-                                    <td class="rank">04</td>
-                                    <td><b>Pedro Henrique</b></td>
-                                    <td>Sub-20</td>
-                                    <td>Defensor</td>
-                                    <td>1.020</td>
-                                    <td>15</td>
-                                    <td>82%</td>
-                                </tr>
-                                <tr>
-                                    <td class="rank">05</td>
-                                    <td><b>Matheus Costa</b></td>
-                                    <td>Sub-15</td>
-                                    <td>Goleiro</td>
-                                    <td>980</td>
-                                    <td>14</td>
-                                    <td>80%</td>
-                                </tr>
-                            </tbody>
+                            <tbody id="corpoRanking"><tr><td colspan="7">Carregando ranking...</td></tr></tbody>
                         </table>
                     </div>
                 </section>
             </main>
             <script src="../js/account-clube.js"></script>
+    <script src="../js/ranking.js"></script>
         </div>
     </body>
 

@@ -16,13 +16,13 @@ import java.util.List;
 import java.util.Map;
 import models.configuracaoClubeModel;
 import models.usuarioClubeModel;
-import service.ConfiguracaoClubeService;
+import service.configuracaoClubeService;
 import dao.clubeDAO;
 
 @WebServlet(name = "configuracaoClubeController", urlPatterns = {"/api/clube/configuracoes"})
 public class configuracaoClubeController extends HttpServlet {
 
-    private final ConfiguracaoClubeService service = new ConfiguracaoClubeService();
+    private final configuracaoClubeService service = new configuracaoClubeService();
     private final Gson gson = new Gson();
 
     @Override

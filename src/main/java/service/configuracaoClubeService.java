@@ -9,7 +9,7 @@ import java.util.Set;
 import models.configuracaoClubeModel;
 import models.usuarioClubeModel;
 
-public class ConfiguracaoClubeService {
+public class configuracaoClubeService {
 
     private static final Set<String> VISIBILIDADES_VALIDAS = Set.of(
             "PUBLICO",
@@ -26,7 +26,7 @@ public class ConfiguracaoClubeService {
     private final configuracaoClubeDAO configuracaoDao;
     private final usuarioClubeDAO usuarioClubeDao;
 
-    public ConfiguracaoClubeService() {
+    public configuracaoClubeService() {
         this.configuracaoDao = new configuracaoClubeDAO();
         this.usuarioClubeDao = new usuarioClubeDAO();
     }

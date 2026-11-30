@@ -1,88 +1,305 @@
-/* Estilos exclusivos desta página */
+
+/* ===== ESTILOS EXCLUSIVOS DO RANKING ===== */
+
+/* ===== ABAS DE FILTRO ===== */
 
 .tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 12px;
-  overflow-x: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+    overflow-x: auto;
 }
 
 .tabs a {
-  padding: 8px 16px;
-  font: 700 0.78rem "Barlow Condensed", sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  border: 1px solid transparent;
-  white-space: nowrap;
-  transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    font: 700 0.78rem "Barlow Condensed", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: #071710;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
 }
 
 .tabs a:hover {
-  color: var(--text-light);
-  border-color: var(--border-color);
-  background: #10291f;
+    color: var(--text-light);
+    border-color: var(--primary-green);
+    background: #10291f;
 }
 
 .tabs a.active {
-  color: var(--primary-green);
-  background: #10291f;
-  border-color: rgba(199, 250, 58, 0.4);
+    color: #081a12;
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    box-shadow: 0 0 12px rgba(199, 250, 58, 0.12);
 }
+
+/* ===== BOTÕES DE FILTRO DO RANKING ===== */
+
+.filtro-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    font: 700 0.78rem "Barlow Condensed", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light) !important;
+    background: #071710 !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filtro-btn:hover {
+    color: var(--primary-green) !important;
+    background: #10291f !important;
+    border-color: var(--primary-green) !important;
+}
+
+.filtro-btn.ativo {
+    color: #081a12 !important;
+    background: var(--primary-green) !important;
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 12px rgba(199, 250, 58, 0.12);
+}
+
+.filtro-btn.ativo:hover {
+    color: #081a12 !important;
+    background: var(--primary-green) !important;
+    border-color: var(--primary-green) !important;
+}
+
+/* ===== ÁREA DOS FILTROS ===== */
+
+.filtros {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font: 600 0.85rem "Barlow", sans-serif;
+    color: var(--text-light);
+}
+
+/* ===== SELECTS ===== */
+
+.filtros select,
+select {
+    min-width: 130px;
+    height: 40px;
+    padding: 0 35px 0 12px;
+    font: 500 0.85rem "Barlow", sans-serif;
+    color: var(--text-light) !important;
+    background-color: #0b2118 !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 7px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    color-scheme: dark;
+}
+
+.filtros select:hover,
+select:hover {
+    border-color: rgba(199, 250, 58, 0.5) !important;
+}
+
+.filtros select:focus,
+select:focus {
+    border-color: var(--primary-green) !important;
+    box-shadow: 0 0 0 3px rgba(199, 250, 58, 0.1);
+}
+
+.filtros select option,
+select option {
+    color: var(--text-light) !important;
+    background-color: #0b2118 !important;
+}
+
+/* ===== BOTÃO ATUALIZAR ===== */
+
+.filtros button,
+button.btn-filtro {
+    height: 40px;
+    padding: 0 20px;
+    font: 700 0.75rem "Barlow Condensed", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light) !important;
+    background: #0b2118 !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filtros button:hover,
+button.btn-filtro:hover {
+    color: #081a12 !important;
+    background: var(--primary-green) !important;
+    border-color: var(--primary-green) !important;
+}
+
+/* ===== CARD ===== */
 
 .card {
-  overflow-x: auto;
+    overflow-x: auto;
 }
 
+/* ===== TABELA ===== */
+
 .table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
 }
 
 .table th {
-  font: 700 0.72rem "Barlow Condensed", sans-serif;
-  letter-spacing: 0.15em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border-color);
+    padding: 14px 16px;
+    font: 700 0.72rem "Barlow Condensed", sans-serif;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
 }
 
 .table td {
-  padding: 16px;
-  font-size: 0.88rem;
-  color: var(--text-light);
-  border-bottom: 1px solid rgba(199, 250, 58, 0.08);
+    padding: 16px;
+    font-size: 0.88rem;
+    color: var(--text-light);
+    border-bottom: 1px solid rgba(199, 250, 58, 0.08);
+    white-space: nowrap;
 }
 
 .table tbody tr:last-child td {
-  border-bottom: none;
+    border-bottom: none;
+}
+
+.table tbody tr {
+    transition: background 0.2s ease;
 }
 
 .table tbody tr:hover {
-  background: rgba(199, 250, 58, 0.03);
+    background: rgba(199, 250, 58, 0.04);
 }
 
 .table td.rank {
-  font: 800 1.15rem "Barlow Condensed", sans-serif;
-  color: var(--primary-green);
-  width: 50px;
+    width: 50px;
+    font: 800 1.15rem "Barlow Condensed", sans-serif;
+    color: var(--primary-green);
 }
 
 .table b {
-  color: var(--text-light);
+    color: var(--text-light);
 }
 
+/* ===== BANNER DE STATUS DO RANKING ===== */
+
+#statusMensagem.status-banner {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 8px;
+    font: 500 0.9rem "Barlow", sans-serif;
+    color: var(--text-light) !important;
+    background: #0b2118 !important;
+    border: 1px solid rgba(199, 250, 58, 0.2) !important;
+}
+
+/* Status informativo */
+
+#statusMensagem.status-info {
+    color: var(--text-light) !important;
+    background: #0b2118 !important;
+    border-color: rgba(199, 250, 58, 0.2) !important;
+}
+
+/* Status de sucesso */
+
+#statusMensagem.status-sucesso {
+    color: var(--primary-green) !important;
+    background: #0b2118 !important;
+    border-color: rgba(199, 250, 58, 0.35) !important;
+}
+
+/* Status de erro */
+
+#statusMensagem.status-erro {
+    color: #ff8b8b !important;
+    background: #21100f !important;
+    border-color: rgba(255, 100, 100, 0.3) !important;
+}
+
+/* Banner oculto */
+
+#statusMensagem.oculto {
+    display: none !important;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+
 @media (max-width: 720px) {
-  .card {
-    padding: 12px;
-  }
-  
-  .table th, .table td {
-    padding: 12px 10px;
-    font-size: 0.8rem;
-  }
+    .tabs {
+        gap: 6px;
+    }
+
+    .tabs a {
+        padding: 9px 12px;
+        font-size: 0.72rem;
+    }
+
+    .filtro-btn {
+        padding: 9px 12px;
+        font-size: 0.72rem;
+    }
+
+    .filtros {
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .filtros label {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .filtros select,
+    select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filtros button,
+    button.btn-filtro {
+        width: 100%;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px 10px;
+        font-size: 0.8rem;
+    }
 }
