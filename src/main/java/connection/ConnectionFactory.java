@@ -6,9 +6,9 @@ import java.sql.SQLException;
 
 public class ConnectionFactory {
 
-    public static final String URL = "jdbc:mysql://localhost:3309/ClubeFlow";
-    public static final String USER = "root";
-    public static final String PASSWORD = "cimatec";
+    public static final String URL = "jdbc:postgresql://aws-0-us-west-2.pooler.supabase.com:5432/postgres";
+    public static final String USER = "postgres.tcructbrbrsacqpkgmmw";
+    public static final String PASSWORD = "clubeflow2504*";
 
     private static Connection conn;
 
