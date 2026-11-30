@@ -67,6 +67,42 @@ p {
   transform: translateY(-1px);
 }
 
+/* Select de visibilidade e textarea da Bio */
+
+.field select,
+.field textarea {
+    width: 100%;
+    background: #081a12;
+    border: 1px solid var(--border-color);
+    padding: 12px 14px;
+    color: var(--text-light);
+    font: 400 0.88rem "Barlow", sans-serif;
+    outline: none;
+    border-radius: 0;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.field select:focus,
+.field textarea:focus {
+    border-color: var(--primary-green);
+    background: #0d261b;
+}
+
+/* Opções do select */
+
+.field select option {
+    background: #081a12;
+    color: var(--text-light);
+}
+
+/* Área da Bio */
+
+.field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
 @media (max-width: 1050px) {
   .form-layout {
     grid-template-columns: 1fr;

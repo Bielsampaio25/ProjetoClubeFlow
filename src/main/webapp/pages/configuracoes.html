@@ -9,6 +9,61 @@
     <link rel="stylesheet" href="../css/colors.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/configuracoes.css">
+    <style>
+        .settings-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px
+        }
+
+        .settings-card {
+            padding: 22px
+        }
+
+        .settings-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .settings-fields .field {
+            flex: 1 1 240px
+        }
+
+        .switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color, #ddd);
+            gap: 12px
+        }
+
+        .feedback-banner {
+            padding: 12px;
+            border-radius: 10px;
+            margin: 12px 0
+        }
+
+        .feedback-sucesso {
+            background: #e2f7e9;
+            color: #155c31
+        }
+
+        .feedback-aviso {
+            background: #fff4d6;
+            color: #745000
+        }
+
+        .feedback-erro {
+            background: #fde4e4;
+            color: #8b2020
+        }
+
+        .switch input {
+            margin-right: 8px
+        }
+    </style>
 </head>
 
 <body>
@@ -17,72 +72,81 @@
             <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
             <div class="area-box">ÁREA DO <b>ATLETA</b></div>
             <p class="menu-title">MENU PRINCIPAL</p>
-            <nav class="menu">
-                <a class="active" href="dashboard-atleta.html"><span>⌂</span>Início</a>
-                <a class="" href="perfil.html"><span>◉</span>Meu perfil</a>
-                <a class="" href="desempenho.html"><span>◎</span>Meu desempenho</a>
-                <a class="" href="agenda.html"><span>▣</span>Agenda</a>
-                <a class="" href="gamificacao.html"><span>★</span>Gamificação</a>
-                <a class="" href="clubes-interessados.html"><span>☆</span>Clubes interessados</a>
-                <a class="" href="oportunidades.html"><span>✦</span>Oportunidades</a>
-                <a class="" href="rede-social.html"><span>◌</span>Rede social</a></nav>
-            <div class="side-actions">
-                <a href="configuracoes.html">⚙ Configurações</a>
-                <a href="sair.html">↪ Sair</a>
-            </div>
-            <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
+            <nav class="menu"><a href="dashboard-atleta.html"><span>⌂</span>Início</a><a
+                    href="perfil.html"><span>◉</span>Meu perfil</a><a href="desempenho.html"><span>◎</span>Meu
+                    desempenho</a><a href="agenda.html"><span>▣</span>Agenda</a><a
+                    href="gamificacao.html"><span>★</span>Gamificação</a><a
+                    href="oportunidades.html"><span>✦</span>Oportunidades</a><a
+                    href="rede-social.html"><span>◌</span>Rede social</a></nav>
+            <div class="side-actions"><a href="configuracoes.html">⚙ Configurações</a><a href="sair.html">↪ Sair</a>
+            </div><a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
         </aside>
         <main class="main">
             <header class="topbar">
                 <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
-                <div class="account">
-                    <span id="nome"><small style="display:block;color:var(--text-muted)"> <span id="posicao"></span> · <span id="categoria"></span></small></span>
-                    <span class="avatar" id="perfil"></span></div>
+                <div class="account"><span id="nome"><small><span id="posicao"></span> · <span
+                                id="categoria"></span></small></span><span class="avatar" id="perfil"></span></div>
             </header>
             <section class="page">
                 <div class="page-header">
                     <div>
                         <p class="eyebrow">CONTA / PREFERÊNCIAS</p>
                         <h1>Configurações</h1>
-                        <p>Controle seus dados e preferências.</p>
+                        <p>Gerencie suas informações e preferências de privacidade.</p>
                     </div>
                 </div>
-                <div class="form-layout">
-                    <form class="card" action="/alterarPerfilAtleta" method="POST">
-                        <h3>Conta</h3>
-                        <div class="form-grid" style="margin-top:20px">
-                            <div class="field">
-                                <label>Nome</label>
-                                <input value="Gabriel Almeida" id="nome">
-                            </div>
-                            <div class="field">
-                                <label>E-mail</label>
-                                <input value="gabriel@email.com" id="email">
-                            </div>
-                            <div class="field">
-                                <label>Telefone</label>
-                                <input value="(11) 99999-9999" id="telefone">
-                            </div>
-                            <div class="field">
-                                <label>Senha</label>
-                                <input type="password" value="12345678" id-senha>
-                            </div>
-                        </div>
-                        <div class="form-actions">
-                            <button class="btn primary" type="submit">Salvar alterações</button>
-                        </div>
+                <div id="feedbackBanner" class="feedback-banner feedback-info"></div>
+                <div class="settings-grid">
+                    <form class="card settings-card" id="formDadosAtleta">
+                        <h3>Dados pessoais</h3>
+                        <div class="settings-fields">
+                            <div class="field"><label>Nome</label><input id="nomeAtleta" required></div>
+                            <div class="field"><label>E-mail</label><input type="email" id="emailAtleta" required></div>
+                            <div class="field"><label>Telefone</label><input id="telefoneAtleta"></div>
+                            <div class="field"><label>Posição principal</label><input id="posicaoAtleta" required></div>
+                            <div class="field"><label>Cidade</label><input id="cidadeAtleta" required></div>
+                            <div class="field"><label>Estado</label><input id="estadoAtleta" required></div>
+                            <div class="field" style="flex-basis:100%"><label>Bio</label><textarea rows="4"
+                                    id="bioAtleta"></textarea></div>
+                        </div><button class="btn primary" type="submit">Salvar dados</button>
                     </form>
-                    <aside class="card">
-                        <p class="eyebrow">PRIVACIDADE</p>
-                        <p>Perfil público para clubes <b style="color:var(--primary-green)">ATIVADO</b></p>
-                        <p>Mostrar estatísticas <b style="color:var(--primary-green)">ATIVADO</b></p>
-                        <p>Mostrar vídeos <b style="color:var(--primary-green)">ATIVADO</b></p>
-                    </aside>
+                    <article class="card settings-card">
+                        <h3>Notificações</h3>
+                        <div class="switch-row"><label class="switch"><input type="checkbox"
+                                    id="notifNovasOportunidades">Novas oportunidades</label><span class="estado-texto"
+                                data-target="notifNovasOportunidades"></span></div>
+                        <div class="switch-row"><label class="switch"><input type="checkbox"
+                                    id="notifAtualizacaoCandidatura">Atualizações de candidatura</label><span
+                                class="estado-texto" data-target="notifAtualizacaoCandidatura"></span></div>
+                        <div class="switch-row"><label class="switch"><input type="checkbox"
+                                    id="notifNovosSeguidores">Novos seguidores</label><span class="estado-texto"
+                                data-target="notifNovosSeguidores"></span></div>
+                        <div class="switch-row"><label class="switch"><input type="checkbox"
+                                    id="notifNovasMensagens">Novas mensagens</label><span class="estado-texto"
+                                data-target="notifNovasMensagens"></span></div><button class="btn primary"
+                            id="btnSalvarNotificacoes" type="button">Salvar notificações</button>
+                    </article>
+                    <article class="card settings-card">
+                        <h3>Privacidade</h3>
+                        <div class="field"><label>Visibilidade do perfil</label><select id="visibilidadePerfil">
+                                <option value="PUBLICO">Público</option>
+                                <option value="SOMENTE_CLUBES">Somente clubes</option>
+                                <option value="PRIVADO">Privado</option>
+                            </select></div>
+                        <div class="switch-row"><label><input type="checkbox" id="exibirContatoClubes">Exibir contato
+                                para clubes</label></div>
+                        <div class="switch-row"><label><input type="checkbox" id="permitirMensagensClubes">Permitir
+                                mensagens de clubes</label></div>
+                        <div class="switch-row"><label><input type="checkbox" id="autenticacaoDoisFatores">Autenticação
+                                em dois fatores</label></div><button class="btn primary" id="btnSalvarPrivacidade"
+                            type="button">Salvar privacidade</button>
+                    </article>
                 </div>
             </section>
         </main>
     </div>
-<script src="../js/account-atleta.js"></script>
+    <script src="../js/account-atleta.js"></script>
+    <script src="../js/configuracao-atleta.js"></script>
 </body>
 
 </html>
