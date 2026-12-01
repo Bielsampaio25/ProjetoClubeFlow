@@ -14,7 +14,7 @@ public class ConnectionFactory {
 
     public static Connection getConnection() {
     try {
-        Class.forName("com.mysql.cj.jdbc.Driver");
+        Class.forName("org.postgresql.Driver");
 
         Connection conexao = DriverManager.getConnection(
             URL,
@@ -22,16 +22,16 @@ public class ConnectionFactory {
             PASSWORD
         );
 
-        System.out.println("Conexão com MySQL estabelecida!");
+        System.out.println("Conexão com PostgreSQL estabelecida!");
         return conexao;
 
     } catch (ClassNotFoundException e) {
-        System.out.println("Driver MySQL não encontrado no Tomcat.");
+        System.out.println("Driver PostgreSQL não encontrado no Tomcat.");
         e.printStackTrace();
         return null;
 
     } catch (SQLException e) {
-        System.out.println("Erro ao conectar ao MySQL.");
+        System.out.println("Erro ao conectar ao PostgreSQL.");
         e.printStackTrace();
         return null;
     }
