@@ -1,10 +1,18 @@
 package dao;
 
-import connection.ConnectionFactory;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import connection.ConnectionFactory;
 
 public class gamificacaoDAO {
 
@@ -28,12 +36,16 @@ public class gamificacaoDAO {
     }
 
     private void garantirGamificacao(Connection con, int atletaId) throws SQLException {
-        String sql = "INSERT IGNORE INTO GamificacaoAtletas (id_atleta, xp_total, nivel) VALUES (?, 0, 1)";
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, atletaId);
-            ps.executeUpdate();
-        }
+    String sql = "INSERT INTO GamificacaoAtletas "
+            + "(id_atleta, xp_total, nivel) "
+            + "VALUES (?, 0, 1) "
+            + "ON CONFLICT (id_atleta) DO NOTHING";
+
+    try (PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, atletaId);
+        ps.executeUpdate();
     }
+}
 
     private String obterPeriodo(String frequencia) {
         LocalDate hoje = LocalDate.now();
@@ -53,23 +65,24 @@ public class gamificacaoDAO {
     }
 
     private void garantirProgresso(
-            Connection con,
-            int atletaId,
-            int desafioId,
-            String periodo
-    ) throws SQLException {
+        Connection con,
+        int atletaId,
+        int desafioId,
+        String periodo
+) throws SQLException {
 
-        String sql = "INSERT IGNORE INTO ProgressoDesafios "
-                + "(id_atleta, id_desafio, periodo, progresso, concluido, recompensa_recebida) "
-                + "VALUES (?, ?, ?, 0, FALSE, FALSE)";
+    String sql = "INSERT INTO ProgressoDesafios "
+            + "(id_atleta, id_desafio, periodo, progresso, concluido, recompensa_recebida) "
+            + "VALUES (?, ?, ?, 0, FALSE, FALSE) "
+            + "ON CONFLICT (id_atleta, id_desafio, periodo) DO NOTHING";
 
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, atletaId);
-            ps.setInt(2, desafioId);
-            ps.setString(3, periodo);
-            ps.executeUpdate();
-        }
+    try (PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, atletaId);
+        ps.setInt(2, desafioId);
+        ps.setString(3, periodo);
+        ps.executeUpdate();
     }
+}
 
     public Map<String, Object> buscarDashboard(String email) throws SQLException {
 
