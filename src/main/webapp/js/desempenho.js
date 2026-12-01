@@ -1,6 +1,6 @@
 
 
-const API_ANALISE = `${window.location.origin}/ProjetoClubeFlow/api/desempenho`;
+const API_ANALISE = "https://projetoclubeflow.onrender.com/api/desempenho";
 
 const inputDocumento = document.getElementById("documentoDesempenho");
 const arquivoSelecionado = document.getElementById("arquivoSelecionado");
@@ -429,7 +429,8 @@ async function carregarAnaliseSalva() {
             headers: {
                 "Accept": "application/json"
             },
-            credentials: "same-origin"
+            credentials: "include",
+            cache: "no-store"
         });
 
         if (respostaHTTP.status === 404) {
@@ -526,7 +527,7 @@ async function analisarDocumento() {
         const respostaHTTP = await fetch(API_ANALISE, {
             method: "POST",
             body: formData,
-            credentials: "same-origin"
+            credentials: "include"
         });
 
         let resposta;

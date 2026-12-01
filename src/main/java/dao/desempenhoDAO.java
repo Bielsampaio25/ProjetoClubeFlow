@@ -1,14 +1,16 @@
-package dao;
 
-import connection.ConnectionFactory;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonArray;
+package dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import connection.ConnectionFactory;
 
 public class desempenhoDAO {
 
@@ -91,26 +93,26 @@ public class desempenhoDAO {
                         ?, ?, ?, ?, NOW(),
                         ?
                     )
-                    ON DUPLICATE KEY UPDATE
-                        jogos = VALUES(jogos),
-                        gols = VALUES(gols),
-                        finalizacoes = VALUES(finalizacoes),
-                        assistencias = VALUES(assistencias),
-                        nota_media = VALUES(nota_media),
-                        finalizacoes_certas = VALUES(finalizacoes_certas),
-                        precisao_finalizacao = VALUES(precisao_finalizacao),
-                        passes_totais = VALUES(passes_totais),
-                        passes_certos = VALUES(passes_certos),
-                        precisao_passes = VALUES(precisao_passes),
-                        dribles_totais = VALUES(dribles_totais),
-                        dribles_certos = VALUES(dribles_certos),
-                        precisao_dribles = VALUES(precisao_dribles),
-                        velocidade_maxima = VALUES(velocidade_maxima),
-                        velocidade_media = VALUES(velocidade_media),
-                        distancia_media = VALUES(distancia_media),
-                        distancia_alta_intensidade = VALUES(distancia_alta_intensidade),
-                        teste_cooper = VALUES(teste_cooper),
-                        minutos_jogados = VALUES(minutos_jogados),
+                    ON CONFLICT (id_atleta) DO UPDATE SET
+                        jogos = EXCLUDED.jogos,
+                        gols = EXCLUDED.gols,
+                        finalizacoes = EXCLUDED.finalizacoes,
+                        assistencias = EXCLUDED.assistencias,
+                        nota_media = EXCLUDED.nota_media,
+                        finalizacoes_certas = EXCLUDED.finalizacoes_certas,
+                        precisao_finalizacao = EXCLUDED.precisao_finalizacao,
+                        passes_totais = EXCLUDED.passes_totais,
+                        passes_certos = EXCLUDED.passes_certos,
+                        precisao_passes = EXCLUDED.precisao_passes,
+                        dribles_totais = EXCLUDED.dribles_totais,
+                        dribles_certos = EXCLUDED.dribles_certos,
+                        precisao_dribles = EXCLUDED.precisao_dribles,
+                        velocidade_maxima = EXCLUDED.velocidade_maxima,
+                        velocidade_media = EXCLUDED.velocidade_media,
+                        distancia_media = EXCLUDED.distancia_media,
+                        distancia_alta_intensidade = EXCLUDED.distancia_alta_intensidade,
+                        teste_cooper = EXCLUDED.teste_cooper,
+                        minutos_jogados = EXCLUDED.minutos_jogados,
                         ultima_analise = NOW()
                     """;
 
@@ -146,11 +148,13 @@ public class desempenhoDAO {
                 salvarSugestoes(conn, idDesempenho, respostaIA);
 
                 conn.commit();
+
                 return true;
 
             } catch (Exception e) {
 
                 conn.rollback();
+                e.printStackTrace();
 
                 if (e instanceof SQLException) {
                     throw (SQLException) e;
@@ -252,11 +256,16 @@ public class desempenhoDAO {
         throw new SQLException("Não foi possível localizar o desempenho salvo.");
     }
 
-    private void salvarSugestoes(Connection conn, int idDesempenho, JsonObject respostaIA) throws SQLException {
+    private void salvarSugestoes(
+            Connection conn,
+            int idDesempenho,
+            JsonObject respostaIA
+    ) throws SQLException {
 
         String excluir = "DELETE FROM SugestoesDesempenho WHERE analise_id = ?";
 
         try (PreparedStatement stmt = conn.prepareStatement(excluir)) {
+
             stmt.setInt(1, idDesempenho);
             stmt.executeUpdate();
         }
@@ -301,7 +310,15 @@ public class desempenhoDAO {
                         categoria = categoriaEncontrada;
                     }
 
-                    sugestao = texto(item, "sugestao", "recomendacao", "recomendação", "texto", "descricao", "objetivo");
+                    sugestao = texto(
+                            item,
+                            "sugestao",
+                            "recomendacao",
+                            "recomendação",
+                            "texto",
+                            "descricao",
+                            "objetivo"
+                    );
 
                 } else if (elemento.isJsonPrimitive()) {
 
@@ -604,6 +621,11 @@ public class desempenhoDAO {
 
                 return resposta;
             }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+            throw e;
         }
     }
 
@@ -617,6 +639,7 @@ public class desempenhoDAO {
         JsonObject dadosAtributo = new JsonObject();
 
         dadosAtributo.addProperty("nota", nota);
+
         dadosAtributo.addProperty(
                 "justificativa",
                 justificativa == null || justificativa.isBlank()
@@ -627,7 +650,10 @@ public class desempenhoDAO {
         avaliacao.add(atributo, dadosAtributo);
     }
 
-    private JsonArray buscarSugestoes(Connection conexao, int analiseId) throws SQLException {
+    private JsonArray buscarSugestoes(
+            Connection conexao,
+            int analiseId
+    ) throws SQLException {
 
         String sql = """
             SELECT categoria, sugestao
