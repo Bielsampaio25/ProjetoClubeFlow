@@ -1,5 +1,6 @@
-const contextoProjeto = "/" + window.location.pathname.split("/").filter(Boolean)[0];
-const API_GAMIFICACAO = contextoProjeto + "/api/gamificacao";
+
+const API_BASE_URL = "https://projetoclubeflow.onrender.com";
+const API_GAMIFICACAO = `${API_BASE_URL}/api/gamificacao`;
 
 const gamificacao = {
     dashboard: null,
@@ -7,14 +8,21 @@ const gamificacao = {
     async carregar() {
         try {
             const resposta = await fetch(API_GAMIFICACAO, {
-                credentials: "same-origin",
-                cache: "no-store"
+                credentials: "include",
+                cache: "no-store",
+                headers: {
+                    Accept: "application/json"
+                }
             });
 
             const texto = await resposta.text();
 
             console.log("Status HTTP:", resposta.status);
             console.log("Resposta bruta do servidor:", texto);
+
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP ${resposta.status} ao carregar gamificação.`);
+            }
 
             let dados;
 
@@ -29,7 +37,6 @@ const gamificacao = {
             console.log("Dados da gamificação:", dados);
 
             this.dashboard = dados;
-
             this.renderizarDashboard();
 
         } catch (erro) {
@@ -50,17 +57,23 @@ const gamificacao = {
 
         if (nivel)
             nivel.textContent = dados.nivel ?? 1;
+
         if (xpTotal)
             xpTotal.textContent = `${dados.xpTotal ?? 0} XP`;
+
         if (barra)
             barra.style.width = `${dados.porcentagem ?? 0}%`;
+
         if (xpFalta)
             xpFalta.textContent = dados.xpRestante ?? 0;
+
         if (proximoNivel)
             proximoNivel.textContent = dados.nivelProximo ?? ((dados.nivel ?? 1) + 1);
 
         if (nomeAtleta && dados.nome) {
-            const textoNome = Array.from(nomeAtleta.childNodes).find(no => no.nodeType === Node.TEXT_NODE);
+            const textoNome = Array.from(nomeAtleta.childNodes)
+                .find(no => no.nodeType === Node.TEXT_NODE);
+
             if (textoNome)
                 textoNome.textContent = dados.nome;
         }
@@ -70,12 +83,12 @@ const gamificacao = {
                 perfilAtleta.innerHTML = `<img src="${this.escaparHTML(dados.fotoPerfil)}" alt="Foto do atleta">`;
             } else if (dados.nome) {
                 perfilAtleta.textContent = dados.nome
-                        .split(" ")
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map(nome => nome[0])
-                        .join("")
-                        .toUpperCase();
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(nome => nome[0])
+                    .join("")
+                    .toUpperCase();
             }
         }
 
@@ -84,6 +97,7 @@ const gamificacao = {
 
     renderizarDesafios(desafios) {
         const container = document.getElementById("listaDesafios");
+
         if (!container)
             return;
 
@@ -140,34 +154,39 @@ const gamificacao = {
 
     escaparHTML(texto) {
         return String(texto ?? "").replace(/[&<>"']/g, caractere => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            }[caractere]));
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[caractere]));
     },
 
     async registrarEvento() {
         this.mostrarMensagem(
-                "Os desafios são contabilizados automaticamente quando você realiza ações na plataforma.",
-                false
-                );
+            "Os desafios são contabilizados automaticamente quando você realiza ações na plataforma.",
+            false
+        );
         return null;
     },
 
     async carregarRanking() {
         const container = document.getElementById("rankingBody");
+
         if (!container)
             return;
 
         try {
             const resposta = await fetch(`${API_GAMIFICACAO}?acao=ranking`, {
-                credentials: "include"
+                credentials: "include",
+                cache: "no-store",
+                headers: {
+                    Accept: "application/json"
+                }
             });
 
             if (!resposta.ok) {
-                throw new Error("Erro ao carregar ranking.");
+                throw new Error(`Erro HTTP ${resposta.status} ao carregar ranking.`);
             }
 
             const ranking = await resposta.json();
@@ -183,11 +202,11 @@ const gamificacao = {
 
                 const nome = atleta.nome || "Atleta";
                 const iniciais = nome.split(" ")
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map(palavra => palavra[0])
-                        .join("")
-                        .toUpperCase();
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(palavra => palavra[0])
+                    .join("")
+                    .toUpperCase();
 
                 linha.innerHTML = `
                     <td>${atleta.posicao ?? "-"}</td>
@@ -221,6 +240,7 @@ const gamificacao = {
 
     mostrarMensagem(texto, erro = false) {
         const mensagem = document.getElementById("mensagemGamificacao");
+
         if (!mensagem)
             return;
 
