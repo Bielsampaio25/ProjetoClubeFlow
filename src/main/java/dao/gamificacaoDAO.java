@@ -1,18 +1,10 @@
 package dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
+import connection.ConnectionFactory;
+import java.sql.*;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import connection.ConnectionFactory;
+import java.util.*;
 
 public class gamificacaoDAO {
 
@@ -36,16 +28,12 @@ public class gamificacaoDAO {
     }
 
     private void garantirGamificacao(Connection con, int atletaId) throws SQLException {
-    String sql = "INSERT INTO GamificacaoAtletas "
-            + "(id_atleta, xp_total, nivel) "
-            + "VALUES (?, 0, 1) "
-            + "ON CONFLICT (id_atleta) DO NOTHING";
-
-    try (PreparedStatement ps = con.prepareStatement(sql)) {
-        ps.setInt(1, atletaId);
-        ps.executeUpdate();
+        String sql = "INSERT INTO GamificacaoAtletas (id_atleta, xp_total, nivel) VALUES (?, 0, 1) ON CONFLICT (id_atleta) DO NOTHING";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, atletaId);
+            ps.executeUpdate();
+        }
     }
-}
 
     private String obterPeriodo(String frequencia) {
         LocalDate hoje = LocalDate.now();
@@ -65,24 +53,23 @@ public class gamificacaoDAO {
     }
 
     private void garantirProgresso(
-        Connection con,
-        int atletaId,
-        int desafioId,
-        String periodo
-) throws SQLException {
+            Connection con,
+            int atletaId,
+            int desafioId,
+            String periodo
+    ) throws SQLException {
 
-    String sql = "INSERT INTO ProgressoDesafios "
-            + "(id_atleta, id_desafio, periodo, progresso, concluido, recompensa_recebida) "
-            + "VALUES (?, ?, ?, 0, FALSE, FALSE) "
-            + "ON CONFLICT (id_atleta, id_desafio, periodo) DO NOTHING";
+        String sql = "INSERT INTO ProgressoDesafios "
+                + "(id_atleta, id_desafio, periodo, progresso, concluido, recompensa_recebida) "
+                + "VALUES (?, ?, ?, 0, FALSE, FALSE) ON CONFLICT (id_atleta, id_desafio, periodo) DO NOTHING";
 
-    try (PreparedStatement ps = con.prepareStatement(sql)) {
-        ps.setInt(1, atletaId);
-        ps.setInt(2, desafioId);
-        ps.setString(3, periodo);
-        ps.executeUpdate();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, atletaId);
+            ps.setInt(2, desafioId);
+            ps.setString(3, periodo);
+            ps.executeUpdate();
+        }
     }
-}
 
     public Map<String, Object> buscarDashboard(String email) throws SQLException {
 
@@ -191,184 +178,171 @@ public class gamificacaoDAO {
         return dashboard;
     }
 
-    public Map<String, Object> registrarEvento(
-            String email,
-            String tipoAcao,
-            String eventoId
-    ) throws SQLException {
-
-        Map<String, Object> resposta = new LinkedHashMap<>();
-
+    public Map<String, Object> registrarEvento(String email, String tipoAcao,
+            String eventoId) throws SQLException {
         try (Connection con = ConnectionFactory.getConnection()) {
-
             con.setAutoCommit(false);
-
             try {
-
                 int atletaId = buscarIdAtleta(con, email);
-
                 if (atletaId == -1) {
                     con.rollback();
-                    resposta.put("sucesso", false);
-                    resposta.put("mensagem", "Atleta não encontrado.");
-                    return resposta;
+                    return mapa("sucesso", false, "mensagem", "Atleta não encontrado.");
                 }
-
-                garantirGamificacao(con, atletaId);
-
-                String sqlHistorico = "INSERT INTO HistoricoGamificacao "
-                        + "(id_atleta, evento_id, tipo_acao, xp_ganho) "
-                        + "VALUES (?, ?, ?, 0)";
-
-                try (PreparedStatement ps = con.prepareStatement(sqlHistorico)) {
-                    ps.setInt(1, atletaId);
-                    ps.setString(2, eventoId);
-                    ps.setString(3, tipoAcao);
-                    ps.executeUpdate();
-                }
-
-                int xpGanho = 0;
-                int desafiosFinalizados = 0;
-
-                String sqlDesafios = "SELECT id, objetivo, xp_recompensa, frequencia "
-                        + "FROM Desafios WHERE ativo = TRUE AND tipo_acao = ?";
-
-                try (PreparedStatement ps = con.prepareStatement(sqlDesafios)) {
-                    ps.setString(1, tipoAcao);
-
-                    try (ResultSet rs = ps.executeQuery()) {
-
-                        while (rs.next()) {
-
-                            int desafioId = rs.getInt("id");
-                            int objetivo = rs.getInt("objetivo");
-                            int recompensa = rs.getInt("xp_recompensa");
-                            String periodo = obterPeriodo(rs.getString("frequencia"));
-
-                            garantirProgresso(con, atletaId, desafioId, periodo);
-
-                            String sqlAtualizar = "SELECT progresso, concluido, recompensa_recebida "
-                                    + "FROM ProgressoDesafios "
-                                    + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ? "
-                                    + "FOR UPDATE";
-
-                            int progresso;
-                            boolean concluido;
-                            boolean recompensaRecebida;
-
-                            try (PreparedStatement pp = con.prepareStatement(sqlAtualizar)) {
-                                pp.setInt(1, atletaId);
-                                pp.setInt(2, desafioId);
-                                pp.setString(3, periodo);
-
-                                try (ResultSet rp = pp.executeQuery()) {
-                                    rp.next();
-                                    progresso = rp.getInt("progresso");
-                                    concluido = rp.getBoolean("concluido");
-                                    recompensaRecebida = rp.getBoolean("recompensa_recebida");
-                                }
-                            }
-
-                            if (concluido) continue;
-
-                            progresso++;
-
-                            if (progresso >= objetivo) {
-                                progresso = objetivo;
-                                concluido = true;
-                            }
-
-                            String sqlUpdate = "UPDATE ProgressoDesafios "
-                                    + "SET progresso = ?, concluido = ? "
-                                    + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ?";
-
-                            try (PreparedStatement pu = con.prepareStatement(sqlUpdate)) {
-                                pu.setInt(1, progresso);
-                                pu.setBoolean(2, concluido);
-                                pu.setInt(3, atletaId);
-                                pu.setInt(4, desafioId);
-                                pu.setString(5, periodo);
-                                pu.executeUpdate();
-                            }
-
-                            if (concluido && !recompensaRecebida) {
-
-                                String sqlRecompensa = "UPDATE ProgressoDesafios "
-                                        + "SET recompensa_recebida = TRUE "
-                                        + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ?";
-
-                                try (PreparedStatement pr = con.prepareStatement(sqlRecompensa)) {
-                                    pr.setInt(1, atletaId);
-                                    pr.setInt(2, desafioId);
-                                    pr.setString(3, periodo);
-                                    pr.executeUpdate();
-                                }
-
-                                xpGanho += recompensa;
-                                desafiosFinalizados++;
-                            }
-                        }
-                    }
-                }
-
-                if (xpGanho > 0) {
-                    String sqlXP = "UPDATE GamificacaoAtletas "
-                            + "SET xp_total = xp_total + ?, "
-                            + "desafios_concluidos = desafios_concluidos + ? "
-                            + "WHERE id_atleta = ?";
-
-                    try (PreparedStatement ps = con.prepareStatement(sqlXP)) {
-                        ps.setInt(1, xpGanho);
-                        ps.setInt(2, desafiosFinalizados);
-                        ps.setInt(3, atletaId);
-                        ps.executeUpdate();
-                    }
-                }
-
-                String sqlNivel = "UPDATE GamificacaoAtletas "
-                        + "SET nivel = FLOOR(xp_total / 1000) + 1 "
-                        + "WHERE id_atleta = ?";
-
-                try (PreparedStatement ps = con.prepareStatement(sqlNivel)) {
-                    ps.setInt(1, atletaId);
-                    ps.executeUpdate();
-                }
-
-                String sqlAtualizarHistorico = "UPDATE HistoricoGamificacao "
-                        + "SET xp_ganho = ? WHERE id_atleta = ? AND evento_id = ?";
-
-                try (PreparedStatement ps = con.prepareStatement(sqlAtualizarHistorico)) {
-                    ps.setInt(1, xpGanho);
-                    ps.setInt(2, atletaId);
-                    ps.setString(3, eventoId);
-                    ps.executeUpdate();
-                }
-
+                Map<String, Object> resposta = registrarEvento(con, atletaId, tipoAcao, eventoId);
                 con.commit();
-
-                resposta.put("sucesso", true);
-                resposta.put("xpGanho", xpGanho);
-                resposta.put("desafiosConcluidos", desafiosFinalizados);
-                resposta.put("mensagem", xpGanho > 0
-                        ? "Desafio concluído! Você recebeu " + xpGanho + " XP."
-                        : "Progresso registrado!");
-
-            } catch (SQLIntegrityConstraintViolationException e) {
-                con.rollback();
-                resposta.put("sucesso", false);
-                resposta.put("duplicado", true);
-                resposta.put("mensagem", "Este evento já foi registrado.");
-
-            } catch (Exception e) {
+                return resposta;
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
-
             } finally {
                 con.setAutoCommit(true);
             }
         }
+    }
 
-        return resposta;
+    public Map<String, Object> registrarEvento(Connection con, int atletaId,
+            String tipoAcao, String eventoId) throws SQLException {
+        if (con.getAutoCommit()) {
+            throw new SQLException("O registro do evento exige uma transação ativa.");
+        }
+        garantirGamificacao(con, atletaId);
+
+        String sqlHistorico = "INSERT INTO HistoricoGamificacao "
+                + "(id_atleta, evento_id, tipo_acao, xp_ganho) "
+                + "VALUES (?, ?, ?, 0) ON CONFLICT DO NOTHING";
+
+        try (PreparedStatement ps = con.prepareStatement(sqlHistorico)) {
+            ps.setInt(1, atletaId);
+            ps.setString(2, eventoId);
+            ps.setObject(3, tipoAcao, java.sql.Types.OTHER);
+            if (ps.executeUpdate() == 0) {
+                return mapa("sucesso", false, "duplicado", true,
+                        "mensagem", "Este evento já foi registrado.");
+            }
+        }
+
+        int xpGanho = 0;
+        int desafiosFinalizados = 0;
+
+        String sqlDesafios = "SELECT id, objetivo, xp_recompensa, frequencia "
+                + "FROM Desafios WHERE ativo = TRUE AND tipo_acao = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sqlDesafios)) {
+            ps.setObject(1, tipoAcao, java.sql.Types.OTHER);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    int desafioId = rs.getInt("id");
+                    int objetivo = rs.getInt("objetivo");
+                    int recompensa = rs.getInt("xp_recompensa");
+                    String periodo = obterPeriodo(rs.getString("frequencia"));
+
+                    garantirProgresso(con, atletaId, desafioId, periodo);
+
+                    String sqlAtualizar = "SELECT progresso, concluido, recompensa_recebida "
+                            + "FROM ProgressoDesafios "
+                            + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ? "
+                            + "FOR UPDATE";
+
+                    int progresso;
+                    boolean concluido;
+                    boolean recompensaRecebida;
+
+                    try (PreparedStatement pp = con.prepareStatement(sqlAtualizar)) {
+                        pp.setInt(1, atletaId);
+                        pp.setInt(2, desafioId);
+                        pp.setString(3, periodo);
+
+                        try (ResultSet rp = pp.executeQuery()) {
+                            rp.next();
+                            progresso = rp.getInt("progresso");
+                            concluido = rp.getBoolean("concluido");
+                            recompensaRecebida = rp.getBoolean("recompensa_recebida");
+                        }
+                    }
+
+                    if (concluido) continue;
+
+                    progresso++;
+
+                    if (progresso >= objetivo) {
+                        progresso = objetivo;
+                        concluido = true;
+                    }
+
+                    String sqlUpdate = "UPDATE ProgressoDesafios "
+                            + "SET progresso = ?, concluido = ? "
+                            + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ?";
+
+                    try (PreparedStatement pu = con.prepareStatement(sqlUpdate)) {
+                        pu.setInt(1, progresso);
+                        pu.setBoolean(2, concluido);
+                        pu.setInt(3, atletaId);
+                        pu.setInt(4, desafioId);
+                        pu.setString(5, periodo);
+                        pu.executeUpdate();
+                    }
+
+                    if (concluido && !recompensaRecebida) {
+
+                        String sqlRecompensa = "UPDATE ProgressoDesafios "
+                                + "SET recompensa_recebida = TRUE "
+                                + "WHERE id_atleta = ? AND id_desafio = ? AND periodo = ?";
+
+                        try (PreparedStatement pr = con.prepareStatement(sqlRecompensa)) {
+                            pr.setInt(1, atletaId);
+                            pr.setInt(2, desafioId);
+                            pr.setString(3, periodo);
+                            pr.executeUpdate();
+                        }
+
+                        xpGanho += recompensa;
+                        desafiosFinalizados++;
+                    }
+                }
+            }
+        }
+
+        if (xpGanho > 0) {
+            String sqlXP = "UPDATE GamificacaoAtletas "
+                    + "SET xp_total = xp_total + ?, "
+                    + "desafios_concluidos = desafios_concluidos + ? "
+                    + "WHERE id_atleta = ?";
+
+            try (PreparedStatement ps = con.prepareStatement(sqlXP)) {
+                ps.setInt(1, xpGanho);
+                ps.setInt(2, desafiosFinalizados);
+                ps.setInt(3, atletaId);
+                ps.executeUpdate();
+            }
+        }
+
+        String sqlNivel = "UPDATE GamificacaoAtletas "
+                + "SET nivel = FLOOR(xp_total / 1000) + 1 "
+                + "WHERE id_atleta = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sqlNivel)) {
+            ps.setInt(1, atletaId);
+            ps.executeUpdate();
+        }
+
+        String sqlAtualizarHistorico = "UPDATE HistoricoGamificacao "
+                + "SET xp_ganho = ? WHERE id_atleta = ? AND evento_id = ?";
+
+        try (PreparedStatement ps = con.prepareStatement(sqlAtualizarHistorico)) {
+            ps.setInt(1, xpGanho);
+            ps.setInt(2, atletaId);
+            ps.setString(3, eventoId);
+            ps.executeUpdate();
+        }
+
+        return mapa("sucesso", true, "xpGanho", xpGanho,
+                "desafiosConcluidos", desafiosFinalizados,
+                "mensagem", xpGanho > 0
+                        ? "Desafio concluído! Você recebeu " + xpGanho + " XP."
+                        : "Progresso registrado!");
     }
 
     public List<Map<String, Object>> buscarRanking() throws SQLException {
