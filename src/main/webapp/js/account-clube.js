@@ -1,7 +1,7 @@
 
 (() => {
-    const contexto = window.location.pathname.split("/").filter(Boolean)[0] || "";
-    const URL_PERFIL = `/${contexto}/perfilClube`;
+    const API_BASE_URL = "https://projetoclubeflow.onrender.com";
+    const URL_PERFIL = `${API_BASE_URL}/perfilClube`;
 
     function atualizarTextoPreservandoFilhos(elemento, valor) {
         if (!elemento) return;
@@ -57,7 +57,7 @@
                 headers: {
                     Accept: "application/json"
                 },
-                credentials: "same-origin",
+                credentials: "include",
                 cache: "no-store"
             });
 
@@ -73,6 +73,7 @@
             const divisao = clube.divisao || "Divisão não informada";
             const cidade = clube.cidade || "Cidade não informada";
             const estado = clube.estado || "Estado não informado";
+
             const localizacao = cidade && estado
                 ? `${cidade} - ${estado}`
                 : cidade || estado;
@@ -106,7 +107,10 @@
             atualizarAvatar(clube);
 
         } catch (erro) {
-            console.error("Erro ao carregar os dados da conta do clube:", erro);
+            console.error(
+                "Erro ao carregar os dados da conta do clube:",
+                erro
+            );
         }
     }
 
@@ -120,4 +124,3 @@
         carregarContaClube();
     }
 })();
-
