@@ -1,6 +1,6 @@
+
 (() => {
-    const contexto = window.location.pathname.split("/").filter(Boolean)[0] || "";
-    const API = `/${contexto}/api/dashboard-atleta`;
+    const API = "https://projetoclubeflow.onrender.com/api/dashboard-atleta";
 
     const texto = (id, valor, fallback = "—") => {
         const elemento = document.getElementById(id);
@@ -31,7 +31,7 @@
         try {
             const resposta = await fetch(API, {
                 method: "GET",
-                credentials: "same-origin",
+                credentials: "include",
                 headers: {
                     Accept: "application/json"
                 },
@@ -43,6 +43,10 @@
             }
 
             const dados = await resposta.json();
+
+            if (dados.sucesso === false) {
+                throw new Error(dados.mensagem || "Erro ao carregar painel.");
+            }
 
             texto("gols", dados.gols);
             texto("assistencias", dados.assistencias);
