@@ -1,16 +1,26 @@
+
 console.log("ARQUIVO perfil-atleta-social.js FOI CARREGADO");
 
-const API_REDE_SOCIAL = "../RedeSocialController";
+const API_REDE_SOCIAL = "https://projetoclubeflow.onrender.com/RedeSocialController";
+const API_TIMELINE = "https://projetoclubeflow.onrender.com/api/social/timeline";
 const parametrosPerfil = new URLSearchParams(window.location.search);
 const idPerfilAtleta = parametrosPerfil.get("id");
 let perfilAtual = null;
 
 async function apiPerfil(url, opcoes = {}) {
-    const resposta = await fetch(url, {credentials: "same-origin", ...opcoes});
+    const resposta = await fetch(url, {
+        credentials: "include",
+        cache: "no-store",
+        ...opcoes
+    });
+
     const dados = await resposta.json();
 
-    if (!resposta.ok || dados.sucesso === false) {
-        throw new Error(dados.mensagem || "Não foi possível concluir a operação.");
+    if (!resposta.ok || dados?.sucesso === false) {
+        throw new Error(
+            dados?.mensagem ||
+            `Não foi possível concluir a operação (HTTP ${resposta.status}).`
+        );
     }
 
     return dados;
@@ -27,39 +37,47 @@ function definirTextoPerfil(id, valor) {
 function identificarMimeFoto(bytes) {
     if (
         bytes.length >= 8 &&
-        bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 &&
-        bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 &&
+        bytes[0] === 137 && bytes[1] === 80 &&
+        bytes[2] === 78 && bytes[3] === 71 &&
+        bytes[4] === 13 && bytes[5] === 10 &&
         bytes[6] === 26 && bytes[7] === 10
     ) return "image/png";
 
     if (
         bytes.length >= 3 &&
-        bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+        bytes[0] === 255 &&
+        bytes[1] === 216 &&
+        bytes[2] === 255
     ) return "image/jpeg";
 
     if (
         bytes.length >= 12 &&
-        bytes[0] === 82 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 70 &&
-        bytes[8] === 87 && bytes[9] === 69 && bytes[10] === 66 && bytes[11] === 80
+        bytes[0] === 82 && bytes[1] === 73 &&
+        bytes[2] === 70 && bytes[3] === 70 &&
+        bytes[8] === 87 && bytes[9] === 69 &&
+        bytes[10] === 66 && bytes[11] === 80
     ) return "image/webp";
 
     if (
         bytes.length >= 6 &&
-        (String.fromCharCode(...bytes.slice(0, 6)) === "GIF87a" ||
-         String.fromCharCode(...bytes.slice(0, 6)) === "GIF89a")
+        (
+            String.fromCharCode(...bytes.slice(0, 6)) === "GIF87a" ||
+            String.fromCharCode(...bytes.slice(0, 6)) === "GIF89a"
+        )
     ) return "image/gif";
 
     return "application/octet-stream";
 }
 
-
 function converterFoto(foto, mime = "image/jpeg") {
     if (foto == null || foto === "") return null;
 
-
     if (typeof foto === "string") {
+        foto = foto.trim();
+
         if (
             foto.startsWith("data:") ||
+            foto.startsWith("blob:") ||
             foto.startsWith("http://") ||
             foto.startsWith("https://") ||
             foto.startsWith("../") ||
@@ -67,7 +85,7 @@ function converterFoto(foto, mime = "image/jpeg") {
         ) return foto;
 
         try {
-            const binario = atob(foto);
+            const binario = atob(foto.replace(/\s/g, ""));
             const bytes = new Uint8Array(binario.length);
 
             for (let i = 0; i < binario.length; i++) {
@@ -75,11 +93,15 @@ function converterFoto(foto, mime = "image/jpeg") {
             }
 
             const mimeDetectado = identificarMimeFoto(bytes);
+
             const tipoFinal = mimeDetectado !== "application/octet-stream"
                 ? mimeDetectado
                 : mime;
 
-            return URL.createObjectURL(new Blob([bytes], { type: tipoFinal }));
+            return URL.createObjectURL(
+                new Blob([bytes], {type: tipoFinal})
+            );
+
         } catch (erro) {
             console.error("Erro ao converter foto Base64:", erro);
             return null;
@@ -87,16 +109,22 @@ function converterFoto(foto, mime = "image/jpeg") {
     }
 
     if (Array.isArray(foto) || foto instanceof Uint8Array) {
-        const bytes = foto instanceof Uint8Array ? foto : Uint8Array.from(foto);
+        const bytes = foto instanceof Uint8Array
+            ? foto
+            : Uint8Array.from(foto);
+
         const mimeDetectado = identificarMimeFoto(bytes);
+
         const tipoFinal = mimeDetectado !== "application/octet-stream"
             ? mimeDetectado
             : mime;
 
-        return URL.createObjectURL(new Blob([bytes], { type: tipoFinal }));
+        return URL.createObjectURL(
+            new Blob([bytes], {type: tipoFinal})
+        );
     }
 
-    console.error("Formato de foto não reconhecido:", foto);
+    console.error("Formato de foto não reconhecido.");
     return null;
 }
 
@@ -147,7 +175,10 @@ function formatarDataPerfil(data) {
 
     if (Number.isNaN(dt.getTime())) return "Agora mesmo";
 
-    const seg = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+    const seg = Math.max(
+        0,
+        Math.floor((Date.now() - dt.getTime()) / 1000)
+    );
 
     if (seg < 60) return "há poucos segundos";
     if (seg < 3600) return `há ${Math.floor(seg / 60)} min`;
@@ -163,18 +194,24 @@ function criarMidiasPerfil(midias = []) {
     area.className = "post-media";
 
     midias.forEach(m => {
-        const el = m.tipo === "VIDEO"
-            ? document.createElement("video")
-            : document.createElement("img");
+        const video = String(m.tipo || "").toUpperCase() === "VIDEO"
+            || String(m.mime || "").startsWith("video/");
 
-        el.src = converterFoto(
+        const el = document.createElement(video ? "video" : "img");
+
+        const url = converterFoto(
             m.arquivo,
-            m.mime || (m.tipo === "VIDEO" ? "video/mp4" : "image/jpeg")
-        ) || "";
+            m.mime || (video ? "video/mp4" : "image/jpeg")
+        );
 
-        if (el.tagName === "VIDEO") {
+        if (!url) return;
+
+        el.src = url;
+
+        if (video) {
             el.controls = true;
             el.playsInline = true;
+            el.preload = "metadata";
         } else {
             el.className = "post-image";
             el.alt = m.nome || "Mídia da publicação";
@@ -184,26 +221,33 @@ function criarMidiasPerfil(midias = []) {
         area.appendChild(el);
     });
 
-    return area;
+    return area.childElementCount ? area : null;
 }
 
 async function compartilharPublicacaoPerfil(post) {
     const link = new URL(window.location.href);
+
+    link.searchParams.set("id", perfilAtual.id);
     link.hash = `publicacao-${post.id}`;
+
     const dados = {
         title: `Publicação de ${post.nome || perfilAtual.nome || "atleta"} · Club Flow`,
         text: post.texto || "Confira esta publicação no Club Flow.",
         url: link.href
     };
+
     try {
         if (navigator.share) {
             await navigator.share(dados);
+
         } else if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(link.href);
             alert("Link da publicação copiado!");
+
         } else {
             prompt("Copie o link da publicação:", link.href);
         }
+
     } catch (erro) {
         if (erro.name !== "AbortError") {
             prompt("Copie o link da publicação:", link.href);
@@ -223,16 +267,25 @@ function criarPublicacaoPerfil(post) {
     const avatar = document.createElement("img");
     avatar.className = "post-avatar";
     avatar.alt = "Foto de perfil";
-    aplicarFotoPerfil(avatar, post.fotoPerfil);
+
+    aplicarFotoPerfil(
+        avatar,
+        post.fotoPerfil || perfilAtual.fotoPerfil
+    );
 
     const autor = document.createElement("div");
     autor.className = "post-author";
 
     const nome = document.createElement("strong");
-    nome.textContent = post.nome || perfilAtual.nome;
+    nome.textContent = post.nome || perfilAtual.nome || "Atleta";
 
     const user = document.createElement("span");
-    user.textContent = `@${post.usuario || perfilAtual.usuario} · ${formatarDataPerfil(post.data)}`;
+
+    const usuario = post.usuario
+        || perfilAtual.usuario
+        || `atleta${perfilAtual.id}`;
+
+    user.textContent = `@${usuario} · ${formatarDataPerfil(post.data)}`;
 
     autor.append(nome, user);
     head.append(avatar, autor);
@@ -245,7 +298,7 @@ function criarPublicacaoPerfil(post) {
         article.appendChild(texto);
     }
 
-    const media = criarMidiasPerfil(post.midias);
+    const media = criarMidiasPerfil(post.midias || []);
 
     if (media) {
         article.appendChild(media);
@@ -253,7 +306,9 @@ function criarPublicacaoPerfil(post) {
 
     const stats = document.createElement("div");
     stats.className = "post-stats";
+
     stats.textContent = `♥ ${post.curtidas || 0} curtidas · 💬 ${post.comentarios || 0} comentários`;
+
     article.appendChild(stats);
 
     const actions = document.createElement("div");
@@ -270,27 +325,43 @@ function criarPublicacaoPerfil(post) {
         like.disabled = true;
 
         try {
-            const result = await apiPerfil(API_REDE_SOCIAL, {
+            const form = new FormData();
+            form.append("acao", "curtir");
+            form.append("id", post.id);
+
+            const result = await apiPerfil(API_TIMELINE, {
                 method: "POST",
-                body: new URLSearchParams({
-                    acao: "curtir",
-                    id: post.id
-                })
+                body: form
             });
 
-            post.curtido = result.curtido;
-            post.curtidas = Math.max(
-                0,
-                Number(post.curtidas || 0) + (post.curtido ? 1 : -1)
+            const curtidoAnterior = !!post.curtido;
+            post.curtido = !!result.curtido;
+
+            if (curtidoAnterior !== post.curtido) {
+                post.curtidas = Math.max(
+                    0,
+                    Number(post.curtidas || 0) +
+                    (post.curtido ? 1 : -1)
+                );
+            }
+
+            like.textContent = post.curtido
+                ? "♥ Curtido"
+                : "♡ Curtir";
+
+            like.classList.toggle("liked", post.curtido);
+
+            like.setAttribute(
+                "aria-pressed",
+                String(post.curtido)
             );
 
-            like.textContent = post.curtido ? "♥ Curtido" : "♡ Curtir";
-            like.classList.toggle("liked", post.curtido);
-            like.setAttribute("aria-pressed", String(post.curtido));
+            stats.textContent = `♥ ${post.curtidas || 0} curtidas · 💬 ${post.comentarios || 0} comentários`;
 
-            stats.textContent = `♥ ${post.curtidas} curtidas · 💬 ${post.comentarios || 0} comentários`;
-        } catch (e) {
-            alert(e.message);
+        } catch (erro) {
+            console.error("Erro ao curtir publicação:", erro);
+            alert(erro.message);
+
         } finally {
             like.disabled = false;
         }
@@ -302,31 +373,50 @@ function criarPublicacaoPerfil(post) {
     comment.textContent = "💬 Comentar";
 
     comment.addEventListener("click", async () => {
+        comment.disabled = true;
+
         try {
-            const list = await apiPerfil(
-                `${API_REDE_SOCIAL}?acao=comentarios&id=${post.id}`
+            const resposta = await apiPerfil(
+                `${API_TIMELINE}?acao=comentarios&id=${encodeURIComponent(post.id)}`
             );
 
-            const historico = list
+            const comentarios = Array.isArray(resposta)
+                ? resposta
+                : resposta.comentarios || [];
+
+            const historico = comentarios
                 .map(c => `${c.nome}: ${c.texto}`)
                 .join("\n") || "Ainda não há comentários.";
 
-            const texto = prompt(`${historico}\n\nDigite seu comentário:`);
+            const texto = prompt(
+                `${historico}\n\nDigite seu comentário:`
+            );
 
             if (!texto?.trim()) return;
 
-            await apiPerfil(API_REDE_SOCIAL, {
+            if (texto.trim().length > 1000) {
+                alert("O comentário deve possuir até 1000 caracteres.");
+                return;
+            }
+
+            const form = new FormData();
+            form.append("acao", "comentar");
+            form.append("id", post.id);
+            form.append("texto", texto.trim());
+
+            await apiPerfil(API_TIMELINE, {
                 method: "POST",
-                body: new URLSearchParams({
-                    acao: "comentar",
-                    id: post.id,
-                    texto: texto.trim()
-                })
+                body: form
             });
 
             await carregarPublicacoesPerfil();
-        } catch (e) {
-            alert(e.message);
+
+        } catch (erro) {
+            console.error("Erro ao comentar publicação:", erro);
+            alert(erro.message);
+
+        } finally {
+            comment.disabled = false;
         }
     });
 
@@ -335,39 +425,11 @@ function criarPublicacaoPerfil(post) {
     share.className = "share-btn";
     share.textContent = "Compartilhar";
 
-    share.addEventListener("click", () => compartilharPublicacaoPerfil(post));
+    share.addEventListener("click", () => {
+        compartilharPublicacaoPerfil(post);
+    });
 
     actions.append(like, comment, share);
-
-    if (perfilAtual.proprioPerfil) {
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn-apagar-publicacao";
-        del.textContent = "Excluir publicação";
-
-        del.addEventListener("click", async () => {
-            if (!confirm("Deseja excluir esta publicação permanentemente?")) {
-                return;
-            }
-
-            try {
-                await apiPerfil(API_REDE_SOCIAL, {
-                    method: "POST",
-                    body: new URLSearchParams({
-                        acao: "excluirPublicacao",
-                        id: post.id
-                    })
-                });
-
-                await carregarPublicacoesPerfil();
-            } catch (e) {
-                alert(e.message);
-            }
-        });
-
-        actions.appendChild(del);
-    }
-
     article.appendChild(actions);
 
     return article;
@@ -392,9 +454,10 @@ async function carregarDadosPerfil() {
     const posicao = perfilAtual.posicao || "Não informado";
     const categoria = perfilAtual.categoria || "Não informado";
 
-    const cidadeEstado = [perfilAtual.cidade, perfilAtual.estado]
-        .filter(Boolean)
-        .join(" - ");
+    const cidadeEstado = [
+        perfilAtual.cidade,
+        perfilAtual.estado
+    ].filter(Boolean).join(" - ");
 
     const altura = perfilAtual.altura == null
         ? "Não informado"
@@ -404,13 +467,15 @@ async function carregarDadosPerfil() {
         ? "Não informado"
         : `${perfilAtual.peso} kg`;
 
-    const nivel = perfilAtual.nivel || "Não informado";
-    const ranking = perfilAtual.ranking || "—";
-    const bio = perfilAtual.bio || "Este atleta ainda não adicionou uma biografia.";
+    const nivel = perfilAtual.nivel ?? "Não informado";
+    const ranking = perfilAtual.ranking ?? "—";
 
-    ["nomeAtleta", "nomeCabecalho"].forEach(id =>
-        definirTextoPerfil(id, nome)
-    );
+    const bio = perfilAtual.bio
+        || "Este atleta ainda não adicionou uma biografia.";
+
+    ["nomeAtleta", "nomeCabecalho"].forEach(id => {
+        definirTextoPerfil(id, nome);
+    });
 
     definirTextoPerfil(
         "usuarioAtleta",
@@ -436,7 +501,7 @@ async function carregarDadosPerfil() {
     definirTextoPerfil("sobrePe", perfilAtual.peDominante || "Não informado");
     definirTextoPerfil("sobreRanking", ranking);
 
-    definirTextoPerfil("totalPublicacoes", perfilAtual.publicacoes || 0);
+    definirTextoPerfil("totalPublicacoes", "—");
     definirTextoPerfil("totalSeguidores", perfilAtual.seguidores || 0);
     definirTextoPerfil("totalSeguindo", perfilAtual.seguindo || 0);
 
@@ -456,6 +521,7 @@ async function carregarDadosPerfil() {
 
     if (seguir) {
         seguir.hidden = !!perfilAtual.proprioPerfil;
+
         seguir.textContent = perfilAtual.seguindoVisualizador
             ? "✓ Seguindo"
             : "+ Seguir";
@@ -473,11 +539,8 @@ async function carregarPublicacoesPerfil() {
     const container = document.getElementById("feedAtleta");
     const mensagemVazia = document.getElementById("feedVazio");
 
-    console.log("Container encontrado:", container);
-    console.log("Mensagem de feed vazio:", mensagemVazia);
-
     if (!container) {
-        console.error("ERRO: elemento feedAtleta não existe no HTML.");
+        console.error("Elemento feedAtleta não existe no HTML.");
         return;
     }
 
@@ -489,69 +552,62 @@ async function carregarPublicacoesPerfil() {
 
     try {
         if (!perfilAtual || !perfilAtual.id) {
-            console.error("ERRO: perfilAtual ou ID do perfil não carregado.");
-            container.innerHTML = "<p>Perfil não carregado.</p>";
-            return;
+            throw new Error("Perfil do atleta não carregado.");
         }
 
-        const urlFeed = `${API_REDE_SOCIAL}?acao=feed`;
+        const urlFeed = `${API_TIMELINE}?acao=feed`;
 
         console.log("URL requisitada:", urlFeed);
         console.log("ID do atleta do perfil:", perfilAtual.id);
-        console.log("Iniciando requisição do feed...");
 
         const resposta = await apiPerfil(urlFeed);
 
         console.log("RESPOSTA COMPLETA DO FEED:", resposta);
-        console.log("Tipo da resposta:", typeof resposta);
-        console.log("É array?", Array.isArray(resposta));
 
         let publicacoes = [];
 
         if (Array.isArray(resposta)) {
             publicacoes = resposta;
+
         } else if (Array.isArray(resposta.publicacoes)) {
             publicacoes = resposta.publicacoes;
+
         } else if (Array.isArray(resposta.feed)) {
             publicacoes = resposta.feed;
+
         } else if (Array.isArray(resposta.dados)) {
             publicacoes = resposta.dados;
+
         } else if (Array.isArray(resposta.posts)) {
             publicacoes = resposta.posts;
+
         } else if (Array.isArray(resposta.resultados)) {
             publicacoes = resposta.resultados;
         }
 
-        console.log("PUBLICAÇÕES EXTRAÍDAS:", publicacoes);
         console.log("QUANTIDADE RECEBIDA:", publicacoes.length);
 
-        if (publicacoes.length > 0) {
-            console.log("ESTRUTURA DA PRIMEIRA PUBLICAÇÃO:", publicacoes[0]);
-            console.log("CHAVES DA PRIMEIRA PUBLICAÇÃO:", Object.keys(publicacoes[0]));
-        }
+        const publicacoesAtleta = publicacoes.filter(publicacao =>
+            String(publicacao.autorTipo || "").toUpperCase() === "ATLETA" &&
+            Number(publicacao.autorId) === Number(perfilAtual.id)
+        );
 
-        const publicacoesAtleta = publicacoes.filter(publicacao => {
-            const idPublicacao = Number(
-                publicacao.idAtleta ??
-                publicacao.id_atleta ??
-                publicacao.atletaId ??
-                publicacao.atleta_id
-            );
+        definirTextoPerfil(
+            "totalPublicacoes",
+            publicacoesAtleta.length
+        );
 
-            console.log(
-                "Comparando publicação:",
-                publicacao.id,
-                "| ID do autor:",
-                idPublicacao,
-                "| ID do perfil:",
-                Number(perfilAtual.id)
-            );
+        perfilAtual.publicacoes = publicacoesAtleta.length;
 
-            return idPublicacao === Number(perfilAtual.id);
-        });
+        console.log(
+            "PUBLICAÇÕES FILTRADAS DO ATLETA:",
+            publicacoesAtleta
+        );
 
-        console.log("PUBLICAÇÕES FILTRADAS DO ATLETA:", publicacoesAtleta);
-        console.log("TOTAL FILTRADO:", publicacoesAtleta.length);
+        console.log(
+            "TOTAL FILTRADO:",
+            publicacoesAtleta.length
+        );
 
         container.innerHTML = "";
 
@@ -580,9 +636,17 @@ async function carregarPublicacoesPerfil() {
 
         console.log("PUBLICAÇÕES RENDERIZADAS COM SUCESSO!");
 
+        const hash = window.location.hash.slice(1);
+
+        if (hash.startsWith("publicacao-")) {
+            document.getElementById(hash)?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
     } catch (erro) {
         console.error("ERRO AO CARREGAR PUBLICAÇÕES:", erro);
-        console.error("Detalhes do erro:", erro.message);
 
         container.innerHTML = `
             <p>Não foi possível carregar as publicações.</p>
@@ -611,23 +675,35 @@ function configurarBotaoSeguir() {
                 })
             });
 
-            perfilAtual.seguindoVisualizador = resultado.seguindo;
+            const seguindoAnterior = !!perfilAtual.seguindoVisualizador;
+
+            perfilAtual.seguindoVisualizador = !!resultado.seguindo;
 
             botao.textContent = resultado.seguindo
                 ? "✓ Seguindo"
                 : "+ Seguir";
 
-            botao.classList.toggle("following", resultado.seguindo);
+            botao.classList.toggle(
+                "following",
+                !!resultado.seguindo
+            );
 
-            const seguidores = Number(perfilAtual.seguidores || 0)
-                + (resultado.seguindo ? 1 : -1);
+            if (seguindoAnterior !== !!resultado.seguindo) {
+                const seguidores = Number(perfilAtual.seguidores || 0)
+                    + (resultado.seguindo ? 1 : -1);
 
-            perfilAtual.seguidores = Math.max(0, seguidores);
+                perfilAtual.seguidores = Math.max(0, seguidores);
+            }
 
-            definirTextoPerfil("totalSeguidores", perfilAtual.seguidores);
+            definirTextoPerfil(
+                "totalSeguidores",
+                perfilAtual.seguidores || 0
+            );
 
-        } catch (e) {
-            alert(e.message);
+        } catch (erro) {
+            console.error("Erro ao seguir atleta:", erro);
+            alert(erro.message);
+
         } finally {
             botao.disabled = false;
         }
@@ -653,4 +729,10 @@ async function iniciarPerfilSocial() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", iniciarPerfilSocial);
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarPerfilSocial, {
+        once: true
+    });
+} else {
+    iniciarPerfilSocial();
+}
