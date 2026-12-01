@@ -1,6 +1,6 @@
 (() => {
-    const contexto = window.location.pathname.split("/").filter(Boolean)[0] || "";
-    const URL_PERFIL = `/${contexto}/perfilAtleta`;
+    const API_BASE_URL = "https://projetoclubeflow.onrender.com";
+    const URL_PERFIL = `${API_BASE_URL}/perfilAtleta`;
 
     function atualizarTextoPreservandoFilhos(elemento, valor) {
         if (!elemento) return;
@@ -64,7 +64,7 @@
             const resposta = await fetch(URL_PERFIL, {
                 method: "GET",
                 headers: { Accept: "application/json" },
-                credentials: "same-origin",
+                credentials: "include",
                 cache: "no-store"
             });
 
