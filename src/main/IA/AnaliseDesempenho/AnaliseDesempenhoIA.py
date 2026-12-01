@@ -1,4 +1,6 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import JSONResponse
+import secrets
+from fastapi import Request, FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
@@ -17,6 +19,9 @@ import math
 
 load_dotenv()
 
+OLLAMA_URL = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+IA_API_TOKEN = os.getenv("IA_API_TOKEN", "")
+
 app = FastAPI(
 
     title="Club Flow - IA de Análise de Desempenho",
@@ -26,6 +31,15 @@ app = FastAPI(
     version="1.0.0"
 
 )
+
+@app.middleware("http")
+async def verificar_token(request: Request, call_next):
+    if IA_API_TOKEN and not (request.method == "GET" and request.url.path == "/"):
+        token = request.headers.get("X-IA-Token", "")
+        if not secrets.compare_digest(token.encode("utf-8"), IA_API_TOKEN.encode("utf-8")):
+            return JSONResponse(status_code=401, content={"mensagem": "Acesso não autorizado."})
+    return await call_next(request)
+
 
 LIMITE_PDF = 10 * 1024 * 1024
 
@@ -1848,6 +1862,7 @@ def avaliar_metricas_com_ia(dados):
 
         modelo = ChatOllama(
 
+            base_url=OLLAMA_URL,
             model=MODELO_IA,
 
             reasoning=False,
@@ -2092,6 +2107,7 @@ def criar_banco_vetores():
 
     embeddings = OllamaEmbeddings(
 
+        base_url=OLLAMA_URL,
         model=MODELO_EMBEDDING
 
     )
@@ -2280,6 +2296,7 @@ RESPOSTA:
 
     llm = ChatOllama(
 
+        base_url=OLLAMA_URL,
         model=MODELO_IA,
 
         reasoning=False,

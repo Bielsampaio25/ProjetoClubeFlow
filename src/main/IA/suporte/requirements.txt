@@ -1,9 +1,11 @@
-streamlit
-langchain
+fastapi
+uvicorn
+pydantic
+python-dotenv
+python-multipart
+langchain-core
 langchain-community
-langchain-openai
 langchain-ollama
 langchain-text-splitters
 faiss-cpu
 pypdf
-python-dotenv

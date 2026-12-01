@@ -1,27 +1,27 @@
 package controller;
 
-import dao.desempenhoDAO;
-import com.google.gson.JsonObject;
-
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.annotation.MultipartConfig;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import jakarta.servlet.http.Part;
-
-import java.io.IOException;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.sql.SQLException;
+import java.time.Duration;
+
+import com.google.gson.JsonObject;
+
+import dao.desempenhoDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 
 @WebServlet("/api/desempenho")
 @MultipartConfig(
@@ -32,7 +32,7 @@ import java.sql.SQLException;
 public class desempenhoController extends HttpServlet {
 
     private static final String API_PYTHON =
-            "http://127.0.0.1:8001/analisar-documento";
+            System.getenv().getOrDefault("IA_DESEMPENHO_URL", "http://127.0.0.1:8001/analisar-documento");
 
     private static final HttpClient CLIENTE = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
@@ -167,7 +167,8 @@ public class desempenhoController extends HttpServlet {
 
             HttpRequest requisicaoPython = HttpRequest.newBuilder()
                     .uri(URI.create(API_PYTHON))
-                    .timeout(Duration.ofSeconds(180))
+                    .timeout(Duration.ofSeconds(300))
+                    .header("X-IA-Token", System.getenv().getOrDefault("IA_API_TOKEN", "local"))
                     .header(
                             "Content-Type",
                             "multipart/form-data; boundary=" + boundary

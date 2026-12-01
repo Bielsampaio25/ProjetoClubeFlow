@@ -1,12 +1,6 @@
 
 package controller;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,6 +10,12 @@ import java.time.Duration;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("/api/suporte")
 public class suporteController extends HttpServlet {
@@ -63,8 +63,9 @@ public class suporteController extends HttpServlet {
             corpo.addProperty("mensagem", mensagem);
 
             HttpRequest requisicao = HttpRequest.newBuilder()
-                    .uri(URI.create("http://127.0.0.1:8000/perguntar"))
+                    .uri(URI.create(System.getenv().getOrDefault("IA_SUPORTE_URL", "http://127.0.0.1:8000/perguntar")))
                     .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("X-IA-Token", System.getenv().getOrDefault("IA_API_TOKEN", "local"))
                     .timeout(Duration.ofSeconds(300))
                     .POST(HttpRequest.BodyPublishers.ofString(
                             corpo.toString()
