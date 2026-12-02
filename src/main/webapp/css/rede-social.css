@@ -1206,6 +1206,232 @@ dialog::backdrop {
     color: var(--text-muted);
 }
 
+/* =========================================
+   TIMELINE DINÂMICA - CLUB FLOW
+   ========================================= */
+
+.timeline-post.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Cabeçalho da publicação */
+
+.timeline-post-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Foto de perfil do autor */
+
+.timeline-avatar {
+    display: block;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 44px;
+    max-height: 44px;
+    flex: 0 0 44px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+/* Avatar sem foto */
+
+.timeline-avatar.initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-green);
+    color: var(--primary-green);
+    font-size: 16px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+}
+
+/* Nome e informações do autor */
+
+.timeline-post-header > div:not(.timeline-avatar) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.timeline-post-header strong {
+    color: var(--text-light);
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.timeline-post-header small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Legenda da publicação */
+
+.timeline-text {
+    color: var(--text-light);
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.timeline-text:empty {
+    display: none;
+}
+
+/* Imagens e vídeos */
+
+.timeline-media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    background: var(--bg-dark);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.timeline-media:empty {
+    display: none;
+}
+
+.timeline-media img,
+.timeline-media video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 10px;
+}
+
+
+.timeline-counts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 100%;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 4px 0;
+}
+
+
+.timeline-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+
+.timeline-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-light);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.timeline-actions button:hover {
+    background: var(--accent-green-alpha);
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+}
+
+
+.timeline-actions button.primary {
+    color: var(--primary-green);
+    background: var(--accent-green-alpha);
+    border-color: var(--primary-green);
+}
+
+
+@media (max-width: 768px) {
+
+    .timeline-post.card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .timeline-media img,
+    .timeline-media video {
+        max-height: 420px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .timeline-post.card {
+        padding: 12px;
+    }
+
+    .timeline-avatar {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        max-width: 40px;
+        max-height: 40px;
+        flex-basis: 40px;
+    }
+
+    .timeline-post-header strong {
+        font-size: 14px;
+    }
+
+    .timeline-media img,
+    .timeline-media video {
+        max-height: 350px;
+    }
+
+    .timeline-actions button {
+        flex: 1;
+        padding: 10px;
+        font-size: 12px;
+    }
+}
+
 @media (max-width: 768px) {
     .post-galeria img,
     .post-galeria video {
