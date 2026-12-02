@@ -59,7 +59,7 @@ public class oportunidadeDAO {
                 String sqlInscricao = "INSERT INTO inscricao_oportunidade ("
                         + "oportunidade_id, atleta_id, status_candidatura, "
                         + "status_resposta_proposta, data_inscricao"
-                        + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', 'PENDENTE', CURRENT_TIMESTAMP())";
+                        + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', 'PENDENTE', CURRENT_TIMESTAMP)";
 
                 try (PreparedStatement stmt = conn.prepareStatement(sqlInscricao)) {
                     stmt.setLong(1, oportunidadeId);
@@ -286,7 +286,7 @@ public class oportunidadeDAO {
                 + "AND io.atleta_id = ? "
                 + "WHERE o.status_oportunidade = 'ABERTA' "
                 + "AND (o.prazo_inscricao IS NULL "
-                + "OR o.prazo_inscricao >= CURRENT_DATE()) "
+                + "OR o.prazo_inscricao >= CURRENT_DATE) "
                 + "AND (o.atleta_destinatario_id IS NULL "
                 + "OR o.atleta_destinatario_id = ?) "
                 + "ORDER BY o.data_publicacao DESC";

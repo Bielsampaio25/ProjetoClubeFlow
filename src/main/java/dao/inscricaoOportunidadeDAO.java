@@ -1,6 +1,5 @@
 package dao;
 
-import connection.ConnectionFactory;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -10,6 +9,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import connection.ConnectionFactory;
 import models.inscricaoModel;
 
 public class inscricaoOportunidadeDAO {
@@ -41,7 +42,7 @@ public class inscricaoOportunidadeDAO {
                 + "oportunidade_id, atleta_id, status_candidatura, "
                 + "status_resposta_proposta, data_inscricao"
                 + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', "
-                + "'NAO_APLICAVEL', CURRENT_TIMESTAMP())";
+                + "'NAO_APLICAVEL', CURRENT_TIMESTAMP)";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -61,7 +62,7 @@ public class inscricaoOportunidadeDAO {
                 + "oportunidade_id, atleta_id, status_candidatura, "
                 + "status_resposta_proposta, data_inscricao"
                 + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', "
-                + "'PENDENTE', CURRENT_TIMESTAMP())";
+                + "'PENDENTE', CURRENT_TIMESTAMP)";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -212,11 +213,10 @@ public class inscricaoOportunidadeDAO {
         }
 
         String sql = "UPDATE inscricao_oportunidade io "
-                + "INNER JOIN oportunidade o "
-                + "ON o.id = io.oportunidade_id "
-                + "SET io.status_resposta_proposta = ?, "
-                + "io.data_atualizacao = CURRENT_TIMESTAMP() "
-                + "WHERE io.id = ? "
+                + "SET status_resposta_proposta = ?, "
+                + "data_atualizacao = CURRENT_TIMESTAMP "
+                + "FROM oportunidade o "
+                + "WHERE o.id = io.oportunidade_id AND io.id = ? "
                 + "AND io.atleta_id = ? "
                 + "AND o.atleta_destinatario_id = ? "
                 + "AND io.status_resposta_proposta = 'PENDENTE' "
@@ -241,12 +241,12 @@ public class inscricaoOportunidadeDAO {
             String observacao) throws SQLException {
 
         String sql = "UPDATE inscricao_oportunidade io "
-                + "INNER JOIN oportunidade o "
-                + "ON o.id = io.oportunidade_id "
-                + "SET io.status_candidatura = ?, "
-                + "io.observacao_clube = ?, "
-                + "io.data_atualizacao = CURRENT_TIMESTAMP() "
-                + "WHERE io.id = ? AND o.clube_id = ?";
+                + "SET status_candidatura = ?, "
+                + "observacao_clube = ?, "
+                + "data_atualizacao = CURRENT_TIMESTAMP "
+                + "FROM oportunidade o "
+                + "WHERE o.id = io.oportunidade_id "
+                + "AND io.id = ? AND o.clube_id = ?";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
