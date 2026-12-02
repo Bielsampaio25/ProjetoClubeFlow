@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Editar perfil do clube · Club Flow</title>
+        <link rel="stylesheet" href="../css/reset.css">
+        <link rel="stylesheet" href="../css/colors.css">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/editar-perfil.css">
+        <link rel="stylesheet" href="../css/editar-perfil-clube.css">
+    </head>
+
+    <body>
+        <div class="app">
+            <aside class="sidebar">
+                <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
+                <div class="area-box">ÁREA DO <b>CLUBE</b></div>
+                <p class="menu-title">MENU PRINCIPAL</p>
+                <nav class="menu">
+                    <a href="dashboard-clube.html"><span>⌂</span>Painel</a>
+                    <a href="ranking.html"><span>★</span>Ranking</a>
+                    <a href="banco-talentos.html"><span>⌕</span>Banco de talentos</a>
+                    <a href="enviarOportunidades.html"><span>✉</span>Enviar oportunidades</a>
+                    <a href="rede-social-clube.html"><span>◌</span>Rede social</a>
+                    <a class="active" href="perfil-clube.html"><span>◉</span>Perfil do clube</a>
+                </nav>
+                <div class="side-actions"><a href="configuracoes-clube.html">⚙ Configurações</a><a href="sair.html">↪
+                        Sair</a></div>
+                <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
+            </aside>
+            <main class="main">
+                <header class="topbar">
+                    <div class="breadcrumb">CLUB FLOW / <b>CLUBE</b></div>
+                    <div class="account">
+                        <span id="nomeClubeAccount">Clube
+                            <small id="divisaoClubeAccount" style="display:block;color:var(--text-muted)"></small>
+                        </span>
+                        <span class="avatar" id="avatarClube"></span>
+                    </div>
+                </header>
+                <section class="page">
+                    <div class="page-header">
+                        <div>
+                            <p class="eyebrow">CLUBE / IDENTIDADE</p>
+                            <h1>Editar perfil</h1>
+                            <p>Atualize as informações da sua instituição.</p>
+                        </div>
+                        <a class="btn" href="perfil-clube.html">Voltar ao perfil</a>
+                    </div>
+                    <form id="formPerfilClube">
+                        <section class="card-edicao">
+                            <div class="foto-coluna">
+                                <div class="clube-iniciais" id="iniciaisClube">CL</div>
+                            </div>
+                            <div class="dados-atleta">
+                                <p class="eyebrow">DADOS DO CLUBE</p>
+                                <h2 id="nomeClubeEdicao">Carregando perfil...</h2>
+                                <p class="descricao">Informações utilizadas na apresentação do seu clube.</p>
+                                <fieldset id="camposPerfilClube" disabled>
+                                    <div class="form-grid">
+                                        <label>Nome do clube
+                                            <input id="nomeClubeInput" name="nomeClube" maxlength="100" required>
+                                        </label>
+                                        <label>CNPJ
+                                            <input id="cnpj" readonly>
+                                        </label>
+                                        <label>Divisão / Liga principal
+                                            <select id="divisao" name="divisao" required>
+                                                <option value="">Selecione</option>
+                                                <option value="serie-a">Série A / Primeira Divisão</option>
+                                                <option value="serie-b">Série B / Segunda Divisão</option>
+                                                <option value="serie-c">Série C / Terceira Divisão</option>
+                                                <option value="base">Categorias de Base</option>
+                                                <option value="amador">Futebol Amador / Liga Regional</option>
+                                            </select>
+                                        </label>
+                                        <label>E-mail corporativo
+                                            <input type="email" id="email" readonly>
+                                        </label>
+                                        <label>Cidade
+                                            <input id="cidade" name="cidade" maxlength="80" required>
+                                        </label>
+                                        <label>Estado (UF)
+                                            <input id="estado" name="estado" maxlength="50" required>
+                                        </label>
+                                        <label>Nome do responsável
+                                            <input id="responsavel" name="responsavel" maxlength="100" required>
+                                        </label>
+                                        <label>Cargo / Função
+                                            <input id="cargo" name="cargo" maxlength="100" required>
+                                        </label>
+                                        <label class="campo-bio">Biografia do clube
+                                            <textarea id="bio" name="bio" rows="5" maxlength="500" placeholder="Conte um pouco sobre a história e os objetivos do clube."></textarea>
+                                        </label>
+                                    </div>
+                                    <p class="descricao">CNPJ e e-mail de acesso são exibidos apenas para consulta.</p>
+                                    <div class="acoes">
+                                        <button type="button" id="cancelarPerfilClube">Cancelar</button>
+                                        <button type="submit" id="salvarPerfilClube">Salvar alterações</button>
+                                    </div>
+                                </fieldset>
+                                <p id="mensagem" role="status" aria-live="polite">Carregando dados...</p>
+                            </div>
+                        </section>
+                    </form>
+                </section>
+            </main>
+            <script src="../js/perfil-clube.js"></script>
+        </div>
+    </body>
+</html>

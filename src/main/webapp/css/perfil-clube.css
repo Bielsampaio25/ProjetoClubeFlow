@@ -71,3 +71,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+#mensagemPerfil { margin-top: 14px; font-size: .85rem; }
+#mensagemPerfil:empty { display: none; }
+#mensagemPerfil.erro { color: #ff8585; }
+#mensagemPerfil.sucesso { color: var(--primary-green); }
+#bioClubePerfil { white-space: pre-wrap; overflow-wrap: anywhere; }
+#responsavelCargoClube { margin-top: 8px; color: var(--text-muted); }

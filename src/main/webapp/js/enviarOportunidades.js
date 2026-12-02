@@ -264,9 +264,8 @@ const enviarOportunidades = {
         container.innerHTML = "";
 
         if (quantidade) {
-            quantidade.textContent = `${atletas.length} ${
-                atletas.length === 1 ? "atleta" : "atletas"
-            }`;
+            quantidade.textContent = `${atletas.length} ${atletas.length === 1 ? "atleta" : "atletas"
+                }`;
         }
 
         if (textoQuantidade) {
@@ -354,11 +353,10 @@ const enviarOportunidades = {
                     <div class="athlete-info-row">
                         <span class="material-symbols-outlined">cake</span>
                         <span>
-                            ${
-                                idade !== null && idade !== undefined
-                                    ? `${this.escapeHtml(idade)} anos`
-                                    : "Idade não informada"
-                            }
+                            ${idade !== null && idade !== undefined
+                ? `${this.escapeHtml(idade)} anos`
+                : "Idade não informada"
+            }
                         </span>
                     </div>
 
@@ -420,7 +418,7 @@ const enviarOportunidades = {
 
     verPerfil(atletaId) {
         window.location.href =
-            `perfil-atleta-clube.html?id=${encodeURIComponent(atletaId)}`;
+            `./perfil-talento.html?id=${encodeURIComponent(atletaId)}`;
     },
 
     abrirModal(atletaId) {

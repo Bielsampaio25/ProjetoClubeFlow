@@ -1,0 +1,30 @@
+#camposPerfilClube {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.clube-iniciais {
+    width: 150px;
+    height: 150px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background: linear-gradient(145deg, #173d2b, #0b2017);
+    color: var(--primary-green);
+    font: 800 3rem "Barlow Condensed", sans-serif;
+}
+
+.form-grid .campo-bio { flex-basis: 100%; }
+.form-grid textarea { height: auto; min-height: 120px; padding: 12px; resize: vertical; }
+.form-grid input[readonly] { color: var(--text-muted); background: var(--bg-dark-secondary); }
+#camposPerfilClube:disabled { opacity: .7; }
+#salvarPerfilClube:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 1050px) {
+    .clube-iniciais { width: 120px; height: 120px; }
+}
+@media (max-width: 720px) {
+    .form-grid label { flex-basis: 100%; }
+}

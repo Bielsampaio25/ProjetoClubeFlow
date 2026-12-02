@@ -1,0 +1,150 @@
+.profile-hero {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+    padding: 30px;
+    margin-top: 18px;
+}
+
+.profile-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 150px;
+    height: 150px;
+
+    min-width: 150px;
+    min-height: 150px;
+
+    max-width: 150px;
+    max-height: 150px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    border: 3px solid var(--primary-green);
+
+    background: #193c2b;
+    overflow: hidden;
+
+    box-sizing: border-box;
+}
+
+.profile-photo img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 50%;
+}
+
+.profile-hero > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-hero h2 {
+    margin: 0 0 8px;
+
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    color: var(--text-light);
+}
+
+#infoPerfilTalento {
+    margin-bottom: 16px;
+
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.profile-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.profile-hero .chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.profile-hero + .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+
+    .profile-hero {
+        padding: 22px;
+        gap: 20px;
+    }
+
+    .profile-photo {
+        width: 120px;
+        height: 120px;
+
+        min-width: 120px;
+        min-height: 120px;
+
+        max-width: 120px;
+        max-height: 120px;
+    }
+
+    .profile-hero h2 {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 540px) {
+
+    .profile-hero {
+        flex-direction: column;
+        align-items: center;
+
+        padding: 24px 16px;
+        text-align: center;
+        gap: 18px;
+    }
+
+    .profile-photo {
+        width: 130px;
+        height: 130px;
+
+        min-width: 130px;
+        min-height: 130px;
+
+        max-width: 130px;
+        max-height: 130px;
+    }
+
+    .profile-hero > div:last-child {
+        width: 100%;
+    }
+
+    .profile-meta,
+    .profile-hero .chips {
+        justify-content: center;
+    }
+
+    .profile-hero + .grid-3 {
+        grid-template-columns: 1fr;
+    }
+}

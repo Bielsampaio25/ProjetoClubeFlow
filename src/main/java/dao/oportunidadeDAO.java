@@ -1,6 +1,5 @@
 package dao;
 
-import connection.ConnectionFactory;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -11,9 +10,12 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import connection.ConnectionFactory;
 import models.oportunidadeModel;
 
 public class oportunidadeDAO {
@@ -156,77 +158,118 @@ public class oportunidadeDAO {
     }
 
     public List<Map<String, Object>> listarAtletasParaClube(
-            String pesquisa) throws SQLException {
+        String pesquisa) throws SQLException {
 
-        String sql = "SELECT id, nome, posicao_principal, "
-                + "posicao_secundaria, categoria, cidade, estado, "
-                + "data_nascimento, nivel_atual, altura "
-                + "FROM Atletas "
-                + "WHERE (? IS NULL OR nome LIKE ? "
-                + "OR posicao_principal LIKE ? "
-                + "OR posicao_secundaria LIKE ? "
-                + "OR categoria LIKE ? OR nivel_atual LIKE ? "
-                + "OR cidade LIKE ? OR estado LIKE ?) "
-                + "ORDER BY nome";
+    String sql = "SELECT id, nome, posicao_principal, "
+            + "posicao_secundaria, categoria, cidade, estado, "
+            + "data_nascimento, nivel_atual, altura, foto_perfil "
+            + "FROM Atletas "
+            + "WHERE (? IS NULL OR nome LIKE ? "
+            + "OR posicao_principal LIKE ? "
+            + "OR posicao_secundaria LIKE ? "
+            + "OR categoria LIKE ? OR nivel_atual LIKE ? "
+            + "OR cidade LIKE ? OR estado LIKE ?) "
+            + "ORDER BY nome";
 
-        List<Map<String, Object>> atletas = new ArrayList<>();
+    List<Map<String, Object>> atletas = new ArrayList<>();
 
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+    try (Connection conn = ConnectionFactory.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            String busca = pesquisa == null || pesquisa.trim().isEmpty()
-                    ? null
-                    : pesquisa.trim();
+        String busca = pesquisa == null || pesquisa.trim().isEmpty()
+                ? null
+                : pesquisa.trim();
 
-            String termo = busca == null ? null : "%" + busca + "%";
-            stmt.setString(1, busca);
-            for (int i = 2; i <= 8; i++) {
-                stmt.setString(i, termo);
-            }
+        String termo = busca == null
+                ? null
+                : "%" + busca + "%";
 
-            try (ResultSet rs = stmt.executeQuery()) {
+        stmt.setString(1, busca);
 
-                while (rs.next()) {
-
-                    Map<String, Object> atleta = new HashMap<>();
-
-                    atleta.put("id", rs.getLong("id"));
-                    atleta.put("nome", rs.getString("nome"));
-                    atleta.put("posicaoPrincipal",
-                            rs.getString("posicao_principal"));
-                    atleta.put("posicaoSecundaria",
-                            rs.getString("posicao_secundaria"));
-                    atleta.put("categoria", rs.getString("categoria"));
-                    atleta.put("cidade", rs.getString("cidade"));
-                    atleta.put("estado", rs.getString("estado"));
-                    atleta.put("nivelAtual", rs.getString("nivel_atual"));
-                    atleta.put("altura", rs.getBigDecimal("altura"));
-
-                    Date nascimento = rs.getDate("data_nascimento");
-
-                    if (nascimento != null) {
-                        LocalDate dataNascimento = nascimento.toLocalDate();
-
-                        atleta.put("dataNascimento",
-                                dataNascimento.toString());
-
-                        atleta.put("idade",
-                                Period.between(
-                                        dataNascimento,
-                                        LocalDate.now()
-                                ).getYears());
-                    } else {
-                        atleta.put("dataNascimento", null);
-                        atleta.put("idade", null);
-                    }
-
-                    atletas.add(atleta);
-                }
-            }
+        for (int i = 2; i <= 8; i++) {
+            stmt.setString(i, termo);
         }
 
-        return atletas;
+        try (ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                Map<String, Object> atleta = new HashMap<>();
+
+                atleta.put("id", rs.getLong("id"));
+                atleta.put("nome", rs.getString("nome"));
+
+                atleta.put(
+                        "posicaoPrincipal",
+                        rs.getString("posicao_principal")
+                );
+
+                atleta.put(
+                        "posicaoSecundaria",
+                        rs.getString("posicao_secundaria")
+                );
+
+                atleta.put("categoria", rs.getString("categoria"));
+                atleta.put("cidade", rs.getString("cidade"));
+                atleta.put("estado", rs.getString("estado"));
+                atleta.put("nivelAtual", rs.getString("nivel_atual"));
+                atleta.put("altura", rs.getBigDecimal("altura"));
+
+                byte[] foto = rs.getBytes("foto_perfil");
+
+                if (foto != null && foto.length > 0) {
+
+                    String base64 = Base64.getEncoder()
+                            .encodeToString(foto);
+
+                    String tipo = base64.startsWith("iVBORw0KGgo")
+                            ? "image/png"
+                            : "image/jpeg";
+
+                    atleta.put(
+                            "fotoPerfil",
+                            "data:" + tipo + ";base64," + base64
+                    );
+
+                } else {
+
+                    atleta.put("fotoPerfil", null);
+                }
+
+
+                Date nascimento = rs.getDate("data_nascimento");
+
+                if (nascimento != null) {
+
+                    LocalDate dataNascimento =
+                            nascimento.toLocalDate();
+
+                    atleta.put(
+                            "dataNascimento",
+                            dataNascimento.toString()
+                    );
+
+                    atleta.put(
+                            "idade",
+                            Period.between(
+                                    dataNascimento,
+                                    LocalDate.now()
+                            ).getYears()
+                    );
+
+                } else {
+
+                    atleta.put("dataNascimento", null);
+                    atleta.put("idade", null);
+                }
+
+                atletas.add(atleta);
+            }
+        }
     }
+
+    return atletas;
+}
 
     public List<oportunidadeModel> listarDisponiveisParaAtleta(
             Long atletaId) throws SQLException {
