@@ -1,4 +1,3 @@
-
 (() => {
     const id = new URLSearchParams(location.search).get("id");
     const API = "https://projetoclubeflow.onrender.com/api/clube/banco-talentos";
@@ -77,19 +76,21 @@
                 `${d.gols || 0} gols · ${d.assistencias || 0} assistências · nota ${d.notaMedia ?? "—"}`
             );
 
-            const img = d.fotoPerfil;
-
-            if (img) {
-                const el = document.getElementById("perfil");
-
-                if (el) {
-                    el.innerHTML = `
-                        <img
-                            alt="Foto de ${esc(d.nome)}"
-                            src="data:image/jpeg;base64,${esc(img)}"
-                            style="width:100%;height:100%;object-fit:cover;border-radius:50%"
-                        >
-                    `;
+            const avatar = document.getElementById("perfil");
+            if (avatar) {
+                const iniciais = String(d.nome || "Atleta").trim().split(/\s+/)
+                    .filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("") || "AT";
+                avatar.textContent = iniciais;
+                const foto = d.fotoPerfil;
+                if (typeof foto === "string" && foto) {
+                    const img = document.createElement("img");
+                    img.alt = `Foto de ${d.nome || "atleta"}`;
+                    const mime = foto.startsWith("iVBOR") ? "image/png"
+                        : foto.startsWith("UklGR") ? "image/webp" : "image/jpeg";
+                    img.src = /^data:image\/(jpeg|png|webp);base64,/i.test(foto)
+                        ? foto : `data:${mime};base64,${foto}`;
+                    img.addEventListener("error", () => { avatar.textContent = iniciais; }, {once: true});
+                    avatar.replaceChildren(img);
                 }
             }
 

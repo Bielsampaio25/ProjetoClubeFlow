@@ -17,14 +17,76 @@
     font: 800 3rem "Barlow Condensed", sans-serif;
 }
 
-.form-grid .campo-bio { flex-basis: 100%; }
-.form-grid textarea { height: auto; min-height: 120px; padding: 12px; resize: vertical; }
-.form-grid input[readonly] { color: var(--text-muted); background: var(--bg-dark-secondary); }
-#camposPerfilClube:disabled { opacity: .7; }
-#salvarPerfilClube:disabled { opacity: .55; cursor: not-allowed; }
-@media (max-width: 1050px) {
-    .clube-iniciais { width: 120px; height: 120px; }
+.form-grid .campo-bio {
+    flex-basis: 100%;
 }
+
+.form-grid textarea {
+    height: auto;
+    min-height: 120px;
+    padding: 12px;
+    resize: vertical;
+}
+
+.form-grid input[readonly] {
+    color: var(--text-muted);
+    background: var(--bg-dark-secondary);
+}
+
+#camposPerfilClube:disabled {
+    opacity: .7;
+}
+
+#salvarPerfilClube:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1050px) {
+    .clube-iniciais {
+        width: 120px;
+        height: 120px;
+    }
+}
+
 @media (max-width: 720px) {
-    .form-grid label { flex-basis: 100%; }
+    .form-grid label {
+        flex-basis: 100%;
+    }
+}
+
+#iniciaisClube {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    aspect-ratio: 1;
+    border-color: var(--primary-green);
+}
+
+#iniciaisClube img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.foto-clube-ajuda,
+#mensagemFotoClube {
+    font-size: .8rem;
+    color: var(--text-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#mensagemFotoClube.erro {
+    color: #ff8585;
+}
+
+#mudarFotoClube:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }

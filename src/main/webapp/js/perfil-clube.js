@@ -6,6 +6,12 @@
 
     const $ = id => document.getElementById(id);
     const form = $("formPerfilClube");
+    let fotoNova = null;
+    let fotoOriginal = null;
+    let nomeOriginal = "Clube";
+    let lendoFoto = false;
+    const inputFoto = $("fotoPerfilClubeInput");
+    const botaoFoto = $("mudarFotoClube");
     const campos = {
         nomeClube: "nomeClubeInput", cnpj: "cnpj", divisao: "divisao",
         email: "email", cidade: "cidade", estado: "estado",
@@ -26,6 +32,19 @@
     function iniciais(nome) {
         return String(nome || "Clube").trim().split(/\s+/).filter(Boolean)
             .slice(0, 2).map(p => p[0].toUpperCase()).join("") || "CL";
+    }
+
+    function renderizarAvatar(id, nome, foto) {
+        const avatar = $(id);
+        if (!avatar) return;
+        avatar.textContent = iniciais(nome);
+        if (!foto || !/^data:image\/(jpeg|png);base64,/i.test(foto)) return;
+        const img = document.createElement("img");
+        img.alt = `Foto de ${nome}`;
+        img.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;min-width:0;min-height:0";
+        img.addEventListener("error", () => { avatar.textContent = iniciais(nome); }, {once: true});
+        img.src = foto;
+        avatar.replaceChildren(img);
     }
 
     function feedback(texto, erro = false) {
@@ -65,8 +84,10 @@
             else conta.prepend(document.createTextNode(nome + " "));
         }
         set("divisaoClubeAccount", divisao);
-        set("avatarClube", iniciais(nome));
-        set("iniciaisClube", iniciais(nome));
+        nomeOriginal = nome;
+        fotoOriginal = dados.fotoPerfil || null;
+        renderizarAvatar("avatarClube", nome, fotoOriginal);
+        renderizarAvatar("iniciaisClube", nome, fotoOriginal);
     }
 
     async function carregar() {
@@ -85,6 +106,8 @@
                 }
                 set("nomeClubeEdicao", dados.nomeClube || "Clube");
                 $("camposPerfilClube").disabled = false;
+                inputFoto.disabled = false;
+                botaoFoto.disabled = false;
             } else {
                 set("nomeClube", dados.nomeClube);
                 set("localClube", [dados.cidade, dados.estado].filter(Boolean).join(" · ") || "—");
@@ -105,16 +128,60 @@
     }
 
     if (form) {
+        botaoFoto.addEventListener("click", () => inputFoto.click());
+        inputFoto.addEventListener("change", async () => {
+            const arquivo = inputFoto.files[0];
+            if (!arquivo) return;
+            const msg = $("mensagemFotoClube");
+            msg.className = "";
+            if (!["image/jpeg", "image/png"].includes(arquivo.type) || arquivo.size > 2 * 1024 * 1024 || !arquivo.size) {
+                msg.textContent = "Selecione uma imagem JPG ou PNG de até 2 MB.";
+                msg.className = "erro";
+                inputFoto.value = "";
+                return;
+            }
+            lendoFoto = true;
+            botaoFoto.disabled = true;
+            $("salvarPerfilClube").disabled = true;
+            try {
+                const url = await new Promise((resolve, reject) => {
+                    const leitor = new FileReader();
+                    leitor.onload = () => resolve(leitor.result);
+                    leitor.onerror = () => reject(new Error("Não foi possível ler a foto."));
+                    leitor.readAsDataURL(arquivo);
+                });
+                const imagem = new Image();
+                imagem.src = url;
+                await imagem.decode();
+                if (imagem.naturalWidth > 4096 || imagem.naturalHeight > 4096 || imagem.naturalWidth * imagem.naturalHeight > 8000000) {
+                    throw new Error("A foto deve ter até 4096 pixels por lado e 8 megapixels.");
+                }
+                fotoNova = url;
+                renderizarAvatar("iniciaisClube", $("nomeClubeInput").value || nomeOriginal, fotoNova);
+                msg.textContent = "Nova foto selecionada. Salve as alterações para confirmar.";
+            } catch (erro) {
+                msg.textContent = erro.message || "Imagem inválida.";
+                msg.className = "erro";
+            } finally {
+                lendoFoto = false;
+                inputFoto.value = "";
+                botaoFoto.disabled = false;
+                $("salvarPerfilClube").disabled = false;
+            }
+        });
         $("cancelarPerfilClube").addEventListener("click", () => {
             location.href = "./perfil-clube.html";
         });
         form.addEventListener("submit", async event => {
             event.preventDefault();
-            if (!form.reportValidity()) return;
+            if (lendoFoto || !form.reportValidity()) return;
             const dados = Object.fromEntries(new FormData(form));
             for (const chave of Object.keys(dados)) dados[chave] = dados[chave].trim();
+            if (fotoNova) dados.fotoPerfil = fotoNova;
             const botao = $("salvarPerfilClube");
             $("camposPerfilClube").disabled = true;
+            inputFoto.disabled = true;
+            botaoFoto.disabled = true;
             botao.textContent = "Salvando...";
             feedback("");
             try {
@@ -129,6 +196,8 @@
                 console.error("Erro ao salvar perfil:", erro);
             } finally {
                 $("camposPerfilClube").disabled = false;
+                inputFoto.disabled = false;
+                botaoFoto.disabled = false;
                 botao.textContent = "Salvar alterações";
             }
         });

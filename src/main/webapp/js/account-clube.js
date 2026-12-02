@@ -1,4 +1,3 @@
-
 (() => {
     const API_BASE_URL = "https://projetoclubeflow.onrender.com";
     const URL_PERFIL = `${API_BASE_URL}/perfilClube`;
@@ -36,7 +35,7 @@
         const alvos = [
             document.getElementById("avatarClube"),
             document.getElementById("perfilClube"),
-            document.getElementById("perfil")
+            document.querySelector(".account #perfil")
         ].filter(Boolean);
 
         alvos.forEach(avatar => {
@@ -47,6 +46,15 @@
             avatar.style.backgroundRepeat = "no-repeat";
             avatar.style.color = "";
             avatar.setAttribute("aria-label", `Avatar de ${nome}`);
+            if (typeof clube.fotoPerfil === "string" && /^data:image\/(jpeg|png);base64,/i.test(clube.fotoPerfil)) {
+                const img = document.createElement("img");
+                img.alt = `Foto de ${nome}`;
+                img.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;border-radius:50%";
+                img.addEventListener("error", () => { avatar.textContent = iniciais(nome); }, {once: true});
+                img.src = clube.fotoPerfil;
+                avatar.style.overflow = "hidden";
+                avatar.replaceChildren(img);
+            }
         });
     }
 

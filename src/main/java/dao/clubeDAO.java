@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -69,7 +71,7 @@ public class clubeDAO {
 
     public Map<String, Object> buscarPerfilClubeCompleto(Long id) throws SQLException {
         Map<String, Object> d = new LinkedHashMap<>();
-        String sql = "SELECT c.nome_clube,c.cnpj,c.divisao,c.cidade,c.estado,c.email_corporativo,c.nome_responsavel,c.cargo,co.bio,(SELECT COUNT(DISTINCT o.atleta_destinatario_id) FROM oportunidade o WHERE o.clube_id=c.id AND o.atleta_destinatario_id IS NOT NULL) atletas_observados,(SELECT COUNT(*) FROM oportunidade o WHERE o.clube_id=c.id) oportunidades,(SELECT COUNT(*) FROM TimelinePublicacoes t WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) publicacoes,(SELECT COUNT(*) FROM TimelineCurtidas l JOIN TimelinePublicacoes t ON t.id=l.publicacao_id WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) curtidas,(SELECT COUNT(*) FROM TimelineComentarios cm JOIN TimelinePublicacoes t ON t.id=cm.publicacao_id WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) comentarios FROM Clubes c LEFT JOIN ConfiguracoesClube co ON co.clube_id=c.id WHERE c.id=?";
+        String sql = "SELECT c.nome_clube,c.cnpj,c.divisao,c.cidade,c.estado,c.email_corporativo,c.nome_responsavel,c.cargo,c.foto_perfil,co.bio,(SELECT COUNT(DISTINCT o.atleta_destinatario_id) FROM oportunidade o WHERE o.clube_id=c.id AND o.atleta_destinatario_id IS NOT NULL) atletas_observados,(SELECT COUNT(*) FROM oportunidade o WHERE o.clube_id=c.id) oportunidades,(SELECT COUNT(*) FROM TimelinePublicacoes t WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) publicacoes,(SELECT COUNT(*) FROM TimelineCurtidas l JOIN TimelinePublicacoes t ON t.id=l.publicacao_id WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) curtidas,(SELECT COUNT(*) FROM TimelineComentarios cm JOIN TimelinePublicacoes t ON t.id=cm.publicacao_id WHERE t.autor_tipo='CLUBE' AND t.autor_id=c.id) comentarios FROM Clubes c LEFT JOIN ConfiguracoesClube co ON co.clube_id=c.id WHERE c.id=?";
         try (Connection c = ConnectionFactory.getConnection(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setLong(1, id);
             try (ResultSet r = p.executeQuery()) {
@@ -83,6 +85,14 @@ public class clubeDAO {
                     d.put("responsavel", r.getString("nome_responsavel"));
                     d.put("cargo", r.getString("cargo"));
                     d.put("bio", r.getString("bio"));
+                    byte[] foto = r.getBytes("foto_perfil");
+                    if (foto != null && foto.length > 0) {
+                        String base64 = Base64.getEncoder().encodeToString(foto);
+                        String mime = base64.startsWith("iVBOR") ? "image/png" : "image/jpeg";
+                        d.put("fotoPerfil", "data:" + mime + ";base64," + base64);
+                    } else {
+                        d.put("fotoPerfil", null);
+                    }
                     d.put("numeroAtletas", r.getInt("atletas_observados"));
                     d.put("numeroOportunidades", r.getInt("oportunidades"));
                     d.put("numeroPublicacoes", r.getInt("publicacoes"));
@@ -94,10 +104,10 @@ public class clubeDAO {
     }
     public boolean atualizarPerfilClube(long clubeId, String nome, String divisao,
             String cidade, String estado, String responsavel, String cargo,
-            String bio) throws SQLException {
+            String bio, byte[] fotoPerfil) throws SQLException {
 
         String atualizarClube = "UPDATE Clubes SET nome_clube=?, divisao=?, "
-                + "cidade=?, estado=?, nome_responsavel=?, cargo=? WHERE id=?";
+                + "cidade=?, estado=?, nome_responsavel=?, cargo=?, foto_perfil=COALESCE(?, foto_perfil) WHERE id=?";
         // Altera somente a bio, preservando as preferências existentes.
         String atualizarBio = "UPDATE ConfiguracoesClube SET bio=? WHERE clube_id=?";
         String inserirBio = "INSERT INTO ConfiguracoesClube (clube_id, bio, prefs_json) "
@@ -113,7 +123,9 @@ public class clubeDAO {
                     stmt.setString(4, estado);
                     stmt.setString(5, responsavel);
                     stmt.setString(6, cargo);
-                    stmt.setLong(7, clubeId);
+                    if (fotoPerfil != null) stmt.setBytes(7, fotoPerfil);
+                    else stmt.setNull(7, Types.BINARY);
+                    stmt.setLong(8, clubeId);
                     if (stmt.executeUpdate() != 1) {
                         conn.rollback();
                         return false;

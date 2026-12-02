@@ -1,8 +1,16 @@
 package dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import connection.ConnectionFactory;
-import java.sql.*;
-import java.util.*;
 
 public class timelineDAO {
 
@@ -22,7 +30,7 @@ public class timelineDAO {
     }
 
     public Ator obterAtor(String email, String tipo) throws SQLException {
-        String sql = "atleta".equalsIgnoreCase(tipo) ? "SELECT id,nome,foto_perfil FROM Atletas WHERE email=?" : "SELECT id,nome_clube,NULL::bytea AS foto_perfil FROM Clubes WHERE email_corporativo=?";
+        String sql = "atleta".equalsIgnoreCase(tipo) ? "SELECT id,nome,foto_perfil FROM Atletas WHERE email=?" : "SELECT id,nome_clube,foto_perfil FROM Clubes WHERE email_corporativo=?";
         try (Connection c = ConnectionFactory.getConnection(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, email);
             try (ResultSet r = p.executeQuery()) {
@@ -36,7 +44,7 @@ public class timelineDAO {
 
     public List<Map<String, Object>> feed(Ator viewer) throws SQLException {
         List<Map<String, Object>> list = new ArrayList<>();
-        String sql = "SELECT p.id,p.autor_tipo,p.autor_id,p.texto,p.tipo_publicacao,p.data_publicacao,p.curtidas_iniciais,p.comentarios_iniciais, a.nome atleta_nome,a.foto_perfil,c.nome_clube, (SELECT COUNT(*) FROM TimelineCurtidas l WHERE l.publicacao_id=p.id) likes,(SELECT COUNT(*) FROM TimelineComentarios cm WHERE cm.publicacao_id=p.id) comments,(SELECT COUNT(*) FROM TimelineCurtidas l WHERE l.publicacao_id=p.id AND l.ator_tipo=? AND l.ator_id=?) liked FROM TimelinePublicacoes p LEFT JOIN Atletas a ON p.autor_tipo='ATLETA' AND a.id=p.autor_id LEFT JOIN Clubes c ON p.autor_tipo='CLUBE' AND c.id=p.autor_id ORDER BY p.data_publicacao DESC,p.id DESC";
+        String sql = "SELECT p.id,p.autor_tipo,p.autor_id,p.texto,p.tipo_publicacao,p.data_publicacao,p.curtidas_iniciais,p.comentarios_iniciais, a.nome atleta_nome,COALESCE(a.foto_perfil,c.foto_perfil) AS foto_perfil,c.nome_clube, (SELECT COUNT(*) FROM TimelineCurtidas l WHERE l.publicacao_id=p.id) likes,(SELECT COUNT(*) FROM TimelineComentarios cm WHERE cm.publicacao_id=p.id) comments,(SELECT COUNT(*) FROM TimelineCurtidas l WHERE l.publicacao_id=p.id AND l.ator_tipo=? AND l.ator_id=?) liked FROM TimelinePublicacoes p LEFT JOIN Atletas a ON p.autor_tipo='ATLETA' AND a.id=p.autor_id LEFT JOIN Clubes c ON p.autor_tipo='CLUBE' AND c.id=p.autor_id ORDER BY p.data_publicacao DESC,p.id DESC";
         try (Connection cn = ConnectionFactory.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setObject(1, viewer.tipo, java.sql.Types.OTHER);
             ps.setInt(2, viewer.id);

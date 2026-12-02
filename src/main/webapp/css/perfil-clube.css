@@ -66,15 +66,56 @@
   .profile-hero {
     grid-template-columns: 1fr;
   }
-  
+
   .grid-4 {
     grid-template-columns: 1fr;
   }
 }
 
-#mensagemPerfil { margin-top: 14px; font-size: .85rem; }
-#mensagemPerfil:empty { display: none; }
-#mensagemPerfil.erro { color: #ff8585; }
-#mensagemPerfil.sucesso { color: var(--primary-green); }
-#bioClubePerfil { white-space: pre-wrap; overflow-wrap: anywhere; }
-#responsavelCargoClube { margin-top: 8px; color: var(--text-muted); }
+#mensagemPerfil {
+  margin-top: 14px;
+  font-size: .85rem;
+}
+
+#mensagemPerfil:empty {
+  display: none;
+}
+
+#mensagemPerfil.erro {
+  color: #ff8585;
+}
+
+#mensagemPerfil.sucesso {
+  color: var(--primary-green);
+}
+
+#bioClubePerfil {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#responsavelCargoClube {
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.profile-hero #iniciaisClube {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--primary-green);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.profile-hero #iniciaisClube img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}

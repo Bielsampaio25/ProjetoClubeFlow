@@ -12,6 +12,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.io.ByteArrayInputStream;
+import java.util.Base64;
+import java.util.Iterator;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -78,7 +84,19 @@ public class perfilClubeController extends HttpServlet {
         }
         try {
             // O clube é identificado pela sessão, nunca pelo ID recebido do navegador.
-            JsonElement elemento = JsonParser.parseReader(request.getReader());
+            // Limita também requisições sem Content-Length (transferência chunked).
+            StringBuilder corpo = new StringBuilder();
+            char[] buffer = new char[8192];
+            int lidos;
+            var leitor = request.getReader();
+            while ((lidos = leitor.read(buffer)) != -1) {
+                if (corpo.length() + lidos > 3 * 1024 * 1024) {
+                    erro(response, 413, "Formulário muito grande.");
+                    return;
+                }
+                corpo.append(buffer, 0, lidos);
+            }
+            JsonElement elemento = JsonParser.parseString(corpo.toString());
             if (!elemento.isJsonObject()) {
                 erro(response, 400, "Dados do formulário inválidos.");
                 return;
@@ -91,9 +109,10 @@ public class perfilClubeController extends HttpServlet {
             String responsavel = campo(dados, "responsavel", 100, true);
             String cargo = campo(dados, "cargo", 100, true);
             String bio = campo(dados, "bio", 500, false);
+            byte[] foto = validarFoto(dados);
             Long id = dao.buscarIdPorEmail(email);
             if (id == null || !dao.atualizarPerfilClube(id, nome, divisao, cidade,
-                    estado, responsavel, cargo, bio)) {
+                    estado, responsavel, cargo, bio, foto)) {
                 erro(response, 404, "Clube não encontrado.");
                 return;
             }
@@ -109,6 +128,49 @@ public class perfilClubeController extends HttpServlet {
         }
     }
 
+    private byte[] validarFoto(JsonObject dados) {
+        if (!dados.has("fotoPerfil")) return null; // mantém a foto atual
+        JsonElement valor = dados.get("fotoPerfil");
+        if (!valor.isJsonPrimitive() || !valor.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException("Foto inválida.");
+        }
+        String url = valor.getAsString();
+        boolean png = url.startsWith("data:image/png;base64,");
+        boolean jpeg = url.startsWith("data:image/jpeg;base64,");
+        if (!png && !jpeg) throw new IllegalArgumentException("Envie uma foto JPG ou PNG.");
+        String base64 = url.substring(url.indexOf(',') + 1);
+        if (base64.length() > ((2 * 1024 * 1024 + 2) / 3) * 4) {
+            throw new IllegalArgumentException("A foto deve ter até 2 MB.");
+        }
+        byte[] bytes;
+        try { bytes = Base64.getDecoder().decode(base64); }
+        catch (IllegalArgumentException e) { throw new IllegalArgumentException("Foto inválida."); }
+        if (bytes.length == 0 || bytes.length > 2 * 1024 * 1024) {
+            throw new IllegalArgumentException("A foto deve ter até 2 MB.");
+        }
+        try (var entrada = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes))) {
+            Iterator<ImageReader> leitores = ImageIO.getImageReaders(entrada);
+            if (!leitores.hasNext()) throw new IllegalArgumentException("Imagem inválida.");
+            ImageReader reader = leitores.next();
+            try {
+                String formato = reader.getFormatName();
+                if ((png && !"png".equalsIgnoreCase(formato)) ||
+                    (jpeg && !"jpeg".equalsIgnoreCase(formato) && !"jpg".equalsIgnoreCase(formato))) {
+                    throw new IllegalArgumentException("O formato real da imagem não corresponde ao tipo informado.");
+                }
+                reader.setInput(entrada, true, true);
+                int largura = reader.getWidth(0), altura = reader.getHeight(0);
+                if (largura <= 0 || altura <= 0 || largura > 4096 || altura > 4096 || (long) largura * altura > 8000000) {
+                    throw new IllegalArgumentException("A foto deve ter até 4096 pixels por lado e 8 megapixels.");
+                }
+                if (reader.read(0) == null) throw new IllegalArgumentException("Imagem inválida.");
+            } finally { reader.dispose(); }
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Não foi possível ler a imagem.");
+        }
+        return bytes;
+    }
+
     private String campo(JsonObject dados, String chave, int limite, boolean obrigatorio) {
         JsonElement valor = dados.get(chave);
         if (valor == null || !valor.isJsonPrimitive() || !valor.getAsJsonPrimitive().isString()) {
@@ -121,3 +183,4 @@ public class perfilClubeController extends HttpServlet {
         return texto;
     }
 }
+

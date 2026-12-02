@@ -9,7 +9,7 @@
         <link rel="stylesheet" href="../css/colors.css">
         <link rel="stylesheet" href="../css/style.css">
         <link rel="stylesheet" href="../css/editar-perfil.css">
-        <link rel="stylesheet" href="../css/editar-perfil-clube.css">
+        <link rel="stylesheet" href="../css/editar-perfil-clube.css?v=2">
     </head>
 
     <body>
@@ -53,6 +53,10 @@
                         <section class="card-edicao">
                             <div class="foto-coluna">
                                 <div class="clube-iniciais" id="iniciaisClube">CL</div>
+                                <input type="file" id="fotoPerfilClubeInput" accept="image/jpeg,image/png" hidden disabled>
+                                <button type="button" id="mudarFotoClube" disabled>Alterar foto</button>
+                                <p class="foto-clube-ajuda">JPG ou PNG · até 2 MB</p>
+                                <p id="mensagemFotoClube" role="status" aria-live="polite"></p>
                             </div>
                             <div class="dados-atleta">
                                 <p class="eyebrow">DADOS DO CLUBE</p>
@@ -107,7 +111,7 @@
                     </form>
                 </section>
             </main>
-            <script src="../js/perfil-clube.js"></script>
+            <script src="../js/perfil-clube.js?v=2"></script>
         </div>
     </body>
 </html>
