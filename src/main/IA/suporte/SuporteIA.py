@@ -1,7 +1,10 @@
 import os
-from fastapi.responses import JSONResponse
 import secrets
+import traceback
+
+from pathlib import Path
 from fastapi import Request, FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
@@ -9,9 +12,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
+from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
-from pathlib import Path
 
 load_dotenv()
 
@@ -24,12 +26,23 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
 @app.middleware("http")
 async def verificar_token(request: Request, call_next):
-    if IA_API_TOKEN and not (request.method == "GET" and request.url.path == "/"):
+    if IA_API_TOKEN and not (
+        request.method == "GET" and request.url.path == "/"
+    ):
         token = request.headers.get("X-IA-Token", "")
-        if not secrets.compare_digest(token.encode("utf-8"), IA_API_TOKEN.encode("utf-8")):
-            return JSONResponse(status_code=401, content={"mensagem": "Acesso não autorizado."})
+
+        if not secrets.compare_digest(
+            token.encode("utf-8"),
+            IA_API_TOKEN.encode("utf-8")
+        ):
+            return JSONResponse(
+                status_code=401,
+                content={"mensagem": "Acesso não autorizado."}
+            )
+
     return await call_next(request)
 
 
@@ -51,6 +64,7 @@ def carregar_pdf():
         )
 
     pdf_loader = PyPDFLoader(str(caminho_pdf))
+
     documentos = pdf_loader.load()
 
     print(f"Total de páginas carregadas: {len(documentos)}")
@@ -70,6 +84,7 @@ def criar_banco_vetores():
     blocos = separador.split_documents(documentos)
 
     print(f"Total de blocos criados: {len(blocos)}")
+    print("Conectando ao servidor Ollama:", OLLAMA_URL)
 
     embeddings = OllamaEmbeddings(
         base_url=OLLAMA_URL,
@@ -84,6 +99,26 @@ def criar_banco_vetores():
     print("Banco vetorial FAISS criado com sucesso.")
 
     return banco
+
+
+def criar_buscador(banco_vetores):
+
+    return banco_vetores.as_retriever(
+        search_type="mmr",
+        search_kwargs={
+            "k": 3,
+            "fetch_k": 10,
+            "lambda_mult": 0.7
+        }
+    )
+
+
+def formatar_contexto(documentos):
+
+    return "\n\n".join(
+        documento.page_content
+        for documento in documentos
+    )
 
 
 def criar_chain_agente(banco_vetores):
@@ -159,30 +194,37 @@ PERGUNTA:
 RESPOSTA:
 """)
 
-    buscador_contexto = banco_vetores.as_retriever(
-        search_type="mmr",
-        search_kwargs={
-            "k": 5,
-            "fetch_k": 15,
-            "lambda_mult": 0.7
-        }
-    )
+    buscador_contexto = criar_buscador(banco_vetores)
 
     llm = ChatOllama(
         base_url=OLLAMA_URL,
         model="qwen3.5:0.8b",
-        reasoning=False
+        reasoning=False,
+        temperature=0.2,
+        num_ctx=4096,
+        num_predict=256,
+        num_thread=2,
+        keep_alive="5m"
     )
 
     chain = (
         {
-            "context": buscador_contexto,
+            "context": (
+                buscador_contexto
+                | RunnableLambda(formatar_contexto)
+            ),
             "question": RunnablePassthrough()
         }
         | prompt_template
         | llm
         | StrOutputParser()
     )
+
+    print("Chain do agente criada com sucesso.")
+    print("Modelo: qwen3.5:0.8b")
+    print("Contexto máximo: 4096 tokens")
+    print("Limite de resposta: 256 tokens")
+    print("Threads de processamento: 2")
 
     return chain
 
@@ -203,14 +245,7 @@ def inicio():
 @app.get("/testar-busca")
 def testar_busca():
 
-    buscador = banco_vetores.as_retriever(
-        search_type="mmr",
-        search_kwargs={
-            "k": 5,
-            "fetch_k": 15,
-            "lambda_mult": 0.7
-        }
-    )
+    buscador = criar_buscador(banco_vetores)
 
     documentos = buscador.invoke(
         "Quais são as funcionalidades da plataforma Club Flow?"
@@ -228,14 +263,27 @@ def testar_busca():
 @app.post("/perguntar")
 def perguntar(pergunta: Pergunta):
 
-    if not pergunta.mensagem.strip():
+    mensagem = pergunta.mensagem.strip()
+
+    if not mensagem:
         return {
             "resposta": "Digite uma pergunta para continuar."
         }
 
     try:
 
-        resposta = chain.invoke(pergunta.mensagem)
+        print("Iniciando geração da resposta...")
+
+        resposta = chain.invoke(mensagem)
+
+        resposta = resposta.strip()
+
+        if not resposta:
+            return {
+                "resposta": "Não consegui elaborar uma resposta. Tente reformular sua pergunta."
+            }
+
+        print("Resposta gerada com sucesso.")
 
         return {
             "resposta": resposta
@@ -244,6 +292,8 @@ def perguntar(pergunta: Pergunta):
     except Exception as erro:
 
         print("Erro ao consultar IA:", erro)
+
+        traceback.print_exc()
 
         return {
             "resposta": "Não foi possível consultar o assistente neste momento."
