@@ -9,11 +9,20 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/dashboard-atleta.css">
     <title>Painel do Atleta · Club Flow</title>
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
 </head>
 
 <body>
     <div class="app">
-        <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
             <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
             <div class="area-box">ÁREA DO <b>ATLETA</b></div>
             <p class="menu-title">MENU PRINCIPAL</p>
@@ -24,19 +33,36 @@
                 <a class="" href="agenda.html"><span>▣</span>Agenda</a>
                 <a class="" href="gamificacao.html"><span>★</span>Gamificação</a>
                 <a class="" href="oportunidades.html"><span>✦</span>Oportunidades</a>
-                <a class="" href="rede-social.html"><span>◌</span>Rede social</a></nav>
+                <a class="" href="rede-social.html"><span>◌</span>Rede social</a>
+            </nav>
             <div class="side-actions">
                 <a href="configuracoes.html">⚙ Configurações</a>
                 <a href="sair.html">↪ Sair</a>
             </div>
             <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
         </aside>
+
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
         <main class="main">
             <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
+
                 <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
                 <div class="account">
-                    <span id="nome"><small style="display:block;color:var(--text-muted)"> <span id="posicao"></span> · <span id="categoria"></span></small></span>
-                    <span class="avatar" id="perfil"></span></div>
+                    <span id="nome"><small style="display:block;color:var(--text-muted)"> <span id="posicao"></span> ·
+                            <span id="categoria"></span></small></span>
+                    <span class="avatar" id="perfil"></span>
+                </div>
             </header>
             <section class="page">
                 <div class="page-header">
@@ -47,10 +73,14 @@
                     </div><a class="btn primary" href="perfil.html">Ver meu perfil ↗</a>
                 </div>
                 <div class="stat-grid">
-                    <article class="card metric"><span class="metric-label">Gols</span><strong id="gols"></strong><small></small></article>
-                    <article class="card metric"><span class="metric-label">Assistências</span><strong id="assistencias"></strong><small></small></article>
-                    <article class="card metric"><span class="metric-label">Jogos</span><strong id="jogos"></strong><small></small></article>
-                    <article class="card metric"><span class="metric-label">Nota média</span><strong id="nota"></strong><small>
+                    <article class="card metric"><span class="metric-label">Gols</span><strong
+                            id="gols"></strong><small></small></article>
+                    <article class="card metric"><span class="metric-label">Assistências</span><strong
+                            id="assistencias"></strong><small></small></article>
+                    <article class="card metric"><span class="metric-label">Jogos</span><strong
+                            id="jogos"></strong><small></small></article>
+                    <article class="card metric"><span class="metric-label">Nota média</span><strong
+                            id="nota"></strong><small>
                             este mês</small></article>
                 </div>
                 <div class="dashboard-grid">
@@ -59,11 +89,14 @@
                         <h2>Seu momento<br><span style="color:var(--primary-green)">está em alta.</span></h2>
                         <p>Seus dados de desempenho serão atualizados automaticamente.</p>
                         <div class="grid-3" style="margin-top:20px">
-                            <div class="metric"><span class="metric-label">Índice</span><strong id="indice"></strong><small>Índice atual</small>
+                            <div class="metric"><span class="metric-label">Índice</span><strong
+                                    id="indice"></strong><small>Índice atual</small>
                             </div>
-                            <div class="metric"><span class="metric-label">XP</span><strong id="XP"></strong><small>Nível
+                            <div class="metric"><span class="metric-label">XP</span><strong
+                                    id="XP"></strong><small>Nível
                                     <span id="nivel">18</span></small></div>
-                            <div class="metric"><span class="metric-label">Sequência</span><strong id="sequencia"></strong><small>jogos
+                            <div class="metric"><span class="metric-label">Sequência</span><strong
+                                    id="sequencia"></strong><small>jogos
                                     seguidos</small></div>
                         </div>
                     </article>
@@ -71,22 +104,23 @@
                         <p class="eyebrow">GAMIFICAÇÃO</p>
                         <h3 id="nivelGamificacao">Nível </h3>
                         <p id="xpGamificacao"> XP</p>
-                        <div class="progress"><i id="xpProgresso" style="width:0%"></i></div><small style="color:var(--text-muted)"><span id="XPFalta"></span> XP
+                        <div class="progress"><i id="xpProgresso" style="width:0%"></i></div><small
+                            style="color:var(--text-muted)"><span id="XPFalta"></span> XP
                             para o próximo nível</small><a class="btn" style="margin-top:18px"
                             href="gamificacao.html">Ver gamificação</a>
                     </article>
                     <article class="card">
                         <p class="eyebrow">OPORTUNIDADES</p>
                         <h3><span id="oportunidades"></span> novas oportunidades</h3>
-                        <p>Visualize as novas oportunidades enviadas.</p><a
-                            class="btn primary" href="oportunidades.html">Ver oportunidades</a>
+                        <p>Visualize as novas oportunidades enviadas.</p><a class="btn primary"
+                            href="oportunidades.html">Ver oportunidades</a>
                     </article>
                 </div>
             </section>
         </main>
     </div>
-<script src="../js/account-atleta.js"></script>
-<script src="../js/dashboard-atleta.js"></script>
+    <script src="../js/account-atleta.js"></script>
+    <script src="../js/dashboard-atleta.js"></script>
 </body>
 
 </html>

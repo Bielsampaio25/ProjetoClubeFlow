@@ -1,0 +1,143 @@
+/* Menu lateral responsivo - Clube Flow */
+.app .mobile-menu-toggle,
+.app .mobile-menu-close,
+.app .mobile-menu-backdrop {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .app > .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(280px, calc(100vw - 44px));
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100%;
+        z-index: 1201;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 16px 24px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform .25s ease, visibility .25s;
+        background: #081711;
+        box-sizing: border-box;
+    }
+
+    .app > .sidebar > * {
+        flex-shrink: 0;
+    }
+
+    .app.mobile-nav-open > .sidebar {
+        transform: translateX(0);
+        visibility: visible;
+        box-shadow: 10px 0 32px rgba(0, 0, 0, .35);
+    }
+
+    /* Sobrescreve também as regras específicas das telas sociais. */
+    .app > .main,
+    .app > .main-content {
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        box-sizing: border-box;
+    }
+
+    .app .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        padding-inline: 12px;
+    }
+
+    .app .topbar > .breadcrumb {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+    }
+
+    .app .topbar > .account {
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 50%;
+        gap: 8px;
+    }
+
+    .app .topbar > .account > span:not(.avatar) {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .app .topbar .avatar {
+        flex-shrink: 0;
+    }
+
+    .app .mobile-menu-toggle,
+    .app .mobile-menu-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: var(--primary-green);
+        background: var(--bg-dark-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .app .mobile-menu-close {
+        align-self: flex-end;
+        margin-bottom: 8px;
+    }
+
+    .app .mobile-menu-toggle:focus-visible,
+    .app .mobile-menu-close:focus-visible {
+        outline: 2px solid var(--primary-green);
+        outline-offset: 3px;
+    }
+
+    .app .mobile-menu-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        background: rgba(0, 0, 0, .65);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .25s ease, visibility .25s;
+    }
+
+    .app.mobile-nav-open > .mobile-menu-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    html.cf-mobile-nav-lock,
+    body.cf-mobile-nav-lock {
+        overflow: hidden;
+    }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+    .app > .sidebar,
+    .app .mobile-menu-backdrop {
+        transition: none;
+    }
+}

@@ -10,14 +10,22 @@
     <link rel="stylesheet" href="../css/colors.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/desempenho.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
 </head>
 
 <body>
 
     <div class="app">
 
-        <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
 
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
             <div class="brand">
                 <span class="brand-icon"></span>
                 <span>CLUB <em>FLOW</em></span>
@@ -49,9 +57,21 @@
 
         </aside>
 
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
         <main class="main">
 
             <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
 
                 <div class="breadcrumb">
                     CLUB FLOW / <b>ATLETA</b>
@@ -163,12 +183,7 @@
 
                     </label>
 
-                    <input
-                        type="file"
-                        id="documentoDesempenho"
-                        accept=".pdf,application/pdf"
-                        hidden
-                    >
+                    <input type="file" id="documentoDesempenho" accept=".pdf,application/pdf" hidden>
 
                     <div id="arquivoSelecionado" class="file-selected hidden">
 
@@ -179,23 +194,13 @@
                             <small id="tamanhoArquivo">0 KB</small>
                         </div>
 
-                        <button
-                            type="button"
-                            id="removerArquivo"
-                            class="remove-file"
-                            aria-label="Remover documento"
-                        >
+                        <button type="button" id="removerArquivo" class="remove-file" aria-label="Remover documento">
                             ✕
                         </button>
 
                     </div>
 
-                    <button
-                        type="button"
-                        id="btnAnalisar"
-                        class="btn-analisar"
-                        disabled
-                    >
+                    <button type="button" id="btnAnalisar" class="btn-analisar" disabled>
                         ✦ Analisar documento com IA
                     </button>
 

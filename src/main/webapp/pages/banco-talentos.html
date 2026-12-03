@@ -12,13 +12,22 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/banco-talentos.css">
     <link rel="stylesheet" href="../css/banco-talentos-dinamico.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
 </head>
 
 <body>
 
     <div class="app">
 
-        <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
 
             <div class="brand">
                 <span class="brand-icon"></span>
@@ -78,9 +87,21 @@
 
         </aside>
 
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
         <main class="main">
 
             <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
 
                 <div class="breadcrumb">
                     CLUB FLOW / <b>CLUBE</b>
@@ -92,19 +113,13 @@
 
                         Carregando...
 
-                        <small
-                            id="divisaoClube"
-                            style="display:block;color:var(--text-muted)"
-                        >
+                        <small id="divisaoClube" style="display:block;color:var(--text-muted)">
                             Carregando...
                         </small>
 
                     </span>
 
-                    <span
-                        class="avatar"
-                        id="perfilClube"
-                    >
+                    <span class="avatar" id="perfilClube">
                         CL
                     </span>
 
@@ -144,13 +159,8 @@
                                 Estado
                             </label>
 
-                            <input
-                                type="text"
-                                placeholder="Pesquisar estado"
-                                id="estado"
-                                list="estadoSugestoes"
-                                autocomplete="off"
-                            >
+                            <input type="text" placeholder="Pesquisar estado" id="estado" list="estadoSugestoes"
+                                autocomplete="off">
 
                             <datalist id="estadoSugestoes"></datalist>
 
@@ -162,13 +172,8 @@
                                 Cidade
                             </label>
 
-                            <input
-                                type="text"
-                                placeholder="Pesquisar cidade"
-                                id="cidade"
-                                list="cidadeSugestoes"
-                                autocomplete="off"
-                            >
+                            <input type="text" placeholder="Pesquisar cidade" id="cidade" list="cidadeSugestoes"
+                                autocomplete="off">
 
                             <datalist id="cidadeSugestoes"></datalist>
 
@@ -218,13 +223,7 @@
                                 Idade
                             </label>
 
-                            <input
-                                type="range"
-                                min="10"
-                                max="40"
-                                value="40"
-                                id="idade"
-                            >
+                            <input type="range" min="10" max="40" value="40" id="idade">
 
                         </div>
 
@@ -234,18 +233,11 @@
                                 Características técnicas
                             </label>
 
-                            <div
-                                class="filter-options"
-                                id="filtrosCaracteristicas"
-                            >
+                            <div class="filter-options" id="filtrosCaracteristicas">
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="velocidade"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="velocidade">
 
                                     <span>Velocidade</span>
 
@@ -253,11 +245,7 @@
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="finalizacao"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="finalizacao">
 
                                     <span>Finalização</span>
 
@@ -265,11 +253,7 @@
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="passe"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="passe">
 
                                     <span>Passe</span>
 
@@ -277,11 +261,7 @@
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="drible"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="drible">
 
                                     <span>Drible</span>
 
@@ -289,11 +269,7 @@
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="1x1"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="1x1">
 
                                     <span>1x1</span>
 
@@ -301,11 +277,7 @@
 
                                 <label class="filter-option">
 
-                                    <input
-                                        type="checkbox"
-                                        name="caracteristicas"
-                                        value="resistencia"
-                                    >
+                                    <input type="checkbox" name="caracteristicas" value="resistencia">
 
                                     <span>Resistência</span>
 
@@ -315,21 +287,13 @@
 
                         </div>
 
-                        <button
-                            class="btn primary"
-                            style="width:100%;justify-content:center"
-                            type="button"
-                            id="btnAplicarFiltros"
-                        >
+                        <button class="btn primary" style="width:100%;justify-content:center" type="button"
+                            id="btnAplicarFiltros">
                             Aplicar filtros
                         </button>
 
-                        <button
-                            class="btn"
-                            style="width:100%;justify-content:center;margin-top:8px"
-                            type="button"
-                            id="btnLimparFiltros"
-                        >
+                        <button class="btn" style="width:100%;justify-content:center;margin-top:8px" type="button"
+                            id="btnLimparFiltros">
                             Limpar
                         </button>
 
@@ -337,18 +301,11 @@
 
                     <section>
 
-                        <div
-                            class="notice"
-                            id="statusTalentos"
-                            role="status"
-                        >
+                        <div class="notice" id="statusTalentos" role="status">
                             Carregando atletas...
                         </div>
 
-                        <div
-                            class="talent-grid"
-                            id="listaTalentos"
-                        ></div>
+                        <div class="talent-grid" id="listaTalentos"></div>
 
                     </section>
 

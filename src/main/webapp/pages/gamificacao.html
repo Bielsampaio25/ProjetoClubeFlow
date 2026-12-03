@@ -1,117 +1,138 @@
 <!doctype html>
 <html lang="pt-BR">
 
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Gamificação · Club Flow</title>
-        <link rel="stylesheet" href="../css/reset.css">
-        <link rel="stylesheet" href="../css/colors.css">
-        <link rel="stylesheet" href="../css/style.css">
-        <link rel="stylesheet" href="../css/gameficacao.css">
-    </head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Gamificação · Club Flow</title>
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/colors.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/gameficacao.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
+</head>
 
-    <body>
-        <div class="app">
-            <aside class="sidebar">
-                <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
-                <div class="area-box">ÁREA DO <b>ATLETA</b></div>
-                <p class="menu-title">MENU PRINCIPAL</p>
-                <nav class="menu">
-                    <a class="" href="dashboard-atleta.html"><span>⌂</span>Início</a>
-                    <a class="" href="perfil.html"><span>◉</span>Meu perfil</a>
-                    <a class="" href="desempenho.html"><span>◎</span>Meu desempenho</a>
-                    <a class="" href="agenda.html"><span>▣</span>Agenda</a>
-                    <a class="active" href="gamificacao.html"><span>★</span>Gamificação</a>
-                    <a class="" href="oportunidades.html"><span>☆</span>Oportunidades</a>
-                    <a class="" href="rede-social.html"><span>◌</span>Rede social</a>
-                </nav>
-                <div class="side-actions">
-                    <a href="configuracoes.html">⚙ Configurações</a>
-                    <a href="sair.html">↪ Sair</a>
+<body>
+    <div class="app">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
+            <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
+            <div class="area-box">ÁREA DO <b>ATLETA</b></div>
+            <p class="menu-title">MENU PRINCIPAL</p>
+            <nav class="menu">
+                <a class="" href="dashboard-atleta.html"><span>⌂</span>Início</a>
+                <a class="" href="perfil.html"><span>◉</span>Meu perfil</a>
+                <a class="" href="desempenho.html"><span>◎</span>Meu desempenho</a>
+                <a class="" href="agenda.html"><span>▣</span>Agenda</a>
+                <a class="active" href="gamificacao.html"><span>★</span>Gamificação</a>
+                <a class="" href="oportunidades.html"><span>☆</span>Oportunidades</a>
+                <a class="" href="rede-social.html"><span>◌</span>Rede social</a>
+            </nav>
+            <div class="side-actions">
+                <a href="configuracoes.html">⚙ Configurações</a>
+                <a href="sair.html">↪ Sair</a>
+            </div>
+            <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
+        </aside>
+
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
+        <main class="main">
+            <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
+                <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
+                <div class="account">
+                    <span id="nomeAtleta">Gabriel Almeida
+                        <small style="display:block;color:var(--text-muted)">
+                            <span id="posicaoAtleta">Atacante</span> ·
+                            <span id="categoriaAtleta">Sub-20</span>
+                        </small>
+                    </span>
+                    <span class="avatar" id="perfilAtleta">GA</span>
                 </div>
-                <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
-            </aside>
+            </header>
 
-            <main class="main">
-                <header class="topbar">
-                    <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
-                    <div class="account">
-                        <span id="nomeAtleta">Gabriel Almeida
-                            <small style="display:block;color:var(--text-muted)">
-                                <span id="posicaoAtleta">Atacante</span> ·
-                                <span id="categoriaAtleta">Sub-20</span>
-                            </small>
-                        </span>
-                        <span class="avatar" id="perfilAtleta">GA</span>
+            <section class="page">
+                <div class="page-header">
+                    <div>
+                        <p class="eyebrow">ATLETA / PROGRESSO</p>
+                        <h1>Gamificação</h1>
+                        <p>Transforme consistência em XP, níveis e conquistas.</p>
                     </div>
-                </header>
+                </div>
 
-                <section class="page">
-                    <div class="page-header">
+                <div class="dashboard-grid">
+                    <article class="hero-card">
+                        <p class="eyebrow">NÍVEL ATUAL</p>
+                        <h1 id="nivelAtletaGamificacao">1</h1>
+                        <p id="XPAtletaGamificacao">0 XP</p>
+                        <div class="progress">
+                            <i id="barraXP" style="width:0%"></i>
+                        </div>
+                        <p>
+                            <span id="XPFalta">500</span> XP para o nível
+                            <span id="proximoNivel">2</span>.
+                        </p>
+                    </article>
+                </div>
+
+                <article class="card" style="margin-top:18px">
+                    <p class="eyebrow">DESAFIOS</p>
+
+                    <div class="grid-3" id="listaDesafios">
                         <div>
-                            <p class="eyebrow">ATLETA / PROGRESSO</p>
-                            <h1>Gamificação</h1>
-                            <p>Transforme consistência em XP, níveis e conquistas.</p>
+                            <h3>Carregando desafios...</h3>
                         </div>
                     </div>
+                </article>
 
-                    <div class="dashboard-grid">
-                        <article class="hero-card">
-                            <p class="eyebrow">NÍVEL ATUAL</p>
-                            <h1 id="nivelAtletaGamificacao">1</h1>
-                            <p id="XPAtletaGamificacao">0 XP</p>
-                            <div class="progress">
-                                <i id="barraXP" style="width:0%"></i>
-                            </div>
-                            <p>
-                                <span id="XPFalta">500</span> XP para o nível
-                                <span id="proximoNivel">2</span>.
-                            </p>
-                        </article>
+                <article class="card">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>ATLETA</th>
+                                    <th>CATEGORIA</th>
+                                    <th>POSIÇÃO</th>
+                                    <th>XP</th>
+                                    <th>NÍVEL</th>
+                                    <th>DESEMP.</th>
+                                    <th>ENGAJ.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankingBody">
+                                <tr>
+                                    <td colspan="8">Carregando ranking...</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
+                </article>
 
-                    <article class="card" style="margin-top:18px">
-                        <p class="eyebrow">DESAFIOS</p>
+                <div id="mensagemGamificacao"></div>
+            </section>
+        </main>
+    </div>
 
-                        <div class="grid-3" id="listaDesafios">
-                            <div>
-                                <h3>Carregando desafios...</h3>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="card">
-                        <div class="table-container">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>ATLETA</th>
-                                        <th>CATEGORIA</th>
-                                        <th>POSIÇÃO</th>
-                                        <th>XP</th>
-                                        <th>NÍVEL</th>
-                                        <th>DESEMP.</th>
-                                        <th>ENGAJ.</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="rankingBody">
-                                    <tr>
-                                        <td colspan="8">Carregando ranking...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </article>
-
-                    <div id="mensagemGamificacao"></div>
-                </section>
-            </main>
-        </div>
-
-        <script src="../js/account-atleta.js"></script>
+    <script src="../js/account-atleta.js"></script>
     <script src="../js/gamificacao.js"></script>
-    </body>
+</body>
 
 </html>

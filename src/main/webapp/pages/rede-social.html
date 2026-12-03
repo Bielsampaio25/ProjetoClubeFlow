@@ -14,11 +14,20 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL,opsz,wght@0..1,20..48,100..700&display=block"
         rel="stylesheet">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
 </head>
 
 <body>
     <div class="app">
-        <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
             <div class="brand">
                 <span class="brand-icon"></span>
                 <span>CLUB <em>FLOW</em></span>
@@ -49,8 +58,20 @@
             </a>
         </aside>
 
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
         <main class="main">
             <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
                 <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
 
                 <div class="account">
@@ -158,12 +179,12 @@
                         <div id="conteudoVisualizarStory"></div>
 
                         <button type="button" id="storyProximo" aria-label="Próximo story">›</button>
-                        
+
                     </div>
                     <button type="button" id="excluirStory" class="btn-excluir-story">
-                            <span class="material-symbols-outlined">delete</span>
-                            Excluir story
-                        </button>
+                        <span class="material-symbols-outlined">delete</span>
+                        Excluir story
+                    </button>
                     <p id="contadorStory"></p>
                 </dialog>
 

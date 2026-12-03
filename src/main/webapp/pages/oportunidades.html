@@ -1,340 +1,312 @@
 <!doctype html>
 <html lang="pt-BR">
 
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Oportunidades · Club Flow</title>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Oportunidades · Club Flow</title>
 
-        <link rel="stylesheet" href="../css/reset.css">
-        <link rel="stylesheet" href="../css/colors.css">
-        <link rel="stylesheet" href="../css/style.css">
-        <link rel="stylesheet" href="../css/oportunidades.css">
-    </head>
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/colors.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/oportunidades.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
+</head>
 
-    <body>
+<body>
 
-        <div class="app">
+    <div class="app">
 
-            <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
 
-                <div class="brand">
-                    <span class="brand-icon"></span>
-                    <span>CLUB <em>FLOW</em></span>
-                </div>
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
 
-                <div class="area-box">ÁREA DO <b>ATLETA</b></div>
+            <div class="brand">
+                <span class="brand-icon"></span>
+                <span>CLUB <em>FLOW</em></span>
+            </div>
 
-                <p class="menu-title">MENU PRINCIPAL</p>
+            <div class="area-box">ÁREA DO <b>ATLETA</b></div>
 
-                <nav class="menu">
-                    <a href="dashboard-atleta.html">
-                        <span>⌂</span>Início
-                    </a>
+            <p class="menu-title">MENU PRINCIPAL</p>
 
-                    <a href="perfil.html">
-                        <span>◉</span>Meu perfil
-                    </a>
-
-                    <a href="desempenho.html">
-                        <span>◎</span>Meu desempenho
-                    </a>
-
-                    <a href="agenda.html">
-                        <span>▣</span>Agenda
-                    </a>
-
-                    <a href="gamificacao.html">
-                        <span>★</span>Gamificação
-                    </a>
-
-                    <a class="active" href="oportunidades.html">
-                        <span>☆</span>Oportunidades
-                    </a>
-
-                    <a href="rede-social.html">
-                        <span>◌</span>Rede social
-                    </a>
-                </nav>
-
-                <div class="side-actions">
-                    <a href="configuracoes.html">⚙ Configurações</a>
-                    <a href="sair.html">↪ Sair</a>
-                </div>
-
-                <a class="help-box" href="suporte.html">
-                    <b>Precisa de ajuda?</b>
-                    Fale com o suporte
+            <nav class="menu">
+                <a href="dashboard-atleta.html">
+                    <span>⌂</span>Início
                 </a>
 
-            </aside>
+                <a href="perfil.html">
+                    <span>◉</span>Meu perfil
+                </a>
 
-            <main class="main">
+                <a href="desempenho.html">
+                    <span>◎</span>Meu desempenho
+                </a>
 
-                <header class="topbar">
+                <a href="agenda.html">
+                    <span>▣</span>Agenda
+                </a>
 
-                    <div class="breadcrumb">
-                        CLUB FLOW / <b>ATLETA</b>
+                <a href="gamificacao.html">
+                    <span>★</span>Gamificação
+                </a>
+
+                <a class="active" href="oportunidades.html">
+                    <span>☆</span>Oportunidades
+                </a>
+
+                <a href="rede-social.html">
+                    <span>◌</span>Rede social
+                </a>
+            </nav>
+
+            <div class="side-actions">
+                <a href="configuracoes.html">⚙ Configurações</a>
+                <a href="sair.html">↪ Sair</a>
+            </div>
+
+            <a class="help-box" href="suporte.html">
+                <b>Precisa de ajuda?</b>
+                Fale com o suporte
+            </a>
+
+        </aside>
+
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
+
+                <div class="breadcrumb">
+                    CLUB FLOW / <b>ATLETA</b>
+                </div>
+
+                <div class="account">
+                    <span id="nome">
+                        <small style="display:block;color:var(--text-muted)">
+                            <span id="posicao"></span> ·
+                            <span id="categoria"></span>
+                        </small>
+                    </span>
+
+                    <span class="avatar" id="perfil"></span>
+                </div>
+
+            </header>
+
+            <section class="page">
+
+                <div class="page-header oportunidades-header">
+
+                    <div>
+                        <p class="eyebrow">ATLETA / OPORTUNIDADES</p>
+
+                        <h1>Oportunidades</h1>
+
+                        <p>
+                            Descubra oportunidades e acompanhe os convites
+                            enviados pelos clubes.
+                        </p>
                     </div>
 
-                    <div class="account">
-                        <span id="nome">
-                            <small style="display:block;color:var(--text-muted)">
-                                <span id="posicao"></span> ·
-                                <span id="categoria"></span>
-                            </small>
-                        </span>
+                </div>
 
-                        <span class="avatar" id="perfil"></span>
-                    </div>
+                <!-- RESUMO -->
 
-                </header>
+                <div class="oportunidades-resumo">
 
-                <section class="page">
-
-                    <div class="page-header oportunidades-header">
+                    <article class="resumo-card">
+                        <div class="resumo-icone">✉</div>
 
                         <div>
-                            <p class="eyebrow">ATLETA / OPORTUNIDADES</p>
+                            <span>Propostas recebidas</span>
+                            <strong id="totalPropostas">0</strong>
+                            <small>Convites enviados para seu perfil</small>
+                        </div>
+                    </article>
 
-                            <h1>Oportunidades</h1>
+                    <article class="resumo-card">
+                        <div class="resumo-icone pendente">◷</div>
+
+                        <div>
+                            <span>Aguardando resposta</span>
+                            <strong id="totalPendentes">0</strong>
+                            <small>Convites que precisam de resposta</small>
+                        </div>
+                    </article>
+
+                    <article class="resumo-card">
+                        <div class="resumo-icone aceita">✓</div>
+
+                        <div>
+                            <span>Propostas aceitas</span>
+                            <strong id="totalAceitas">0</strong>
+                            <small>Oportunidades que você aceitou</small>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- PROPOSTAS RECEBIDAS -->
+
+                <section class="propostas-section">
+
+                    <div class="propostas-titulo">
+
+                        <div>
+                            <h2>Convites de clubes</h2>
 
                             <p>
-                                Descubra oportunidades e acompanhe os convites
-                                enviados pelos clubes.
+                                Clubes que selecionaram seu perfil para uma oportunidade.
                             </p>
                         </div>
+
+                        <button type="button" class="btn-atualizar" id="btnAtualizar">
+                            ↻ Atualizar
+                        </button>
 
                     </div>
 
-                    <!-- RESUMO -->
+                    <!-- FILTROS -->
 
-                    <div class="oportunidades-resumo">
+                    <div class="propostas-filtros">
 
-                        <article class="resumo-card">
-                            <div class="resumo-icone">✉</div>
+                        <button class="filtro-proposta ativo" data-filtro="TODAS" type="button">
+                            Todas
+                        </button>
 
-                            <div>
-                                <span>Propostas recebidas</span>
-                                <strong id="totalPropostas">0</strong>
-                                <small>Convites enviados para seu perfil</small>
-                            </div>
-                        </article>
+                        <button class="filtro-proposta" data-filtro="PENDENTE" type="button">
+                            Pendentes
+                        </button>
 
-                        <article class="resumo-card">
-                            <div class="resumo-icone pendente">◷</div>
+                        <button class="filtro-proposta" data-filtro="ACEITA" type="button">
+                            Aceitas
+                        </button>
 
-                            <div>
-                                <span>Aguardando resposta</span>
-                                <strong id="totalPendentes">0</strong>
-                                <small>Convites que precisam de resposta</small>
-                            </div>
-                        </article>
-
-                        <article class="resumo-card">
-                            <div class="resumo-icone aceita">✓</div>
-
-                            <div>
-                                <span>Propostas aceitas</span>
-                                <strong id="totalAceitas">0</strong>
-                                <small>Oportunidades que você aceitou</small>
-                            </div>
-                        </article>
+                        <button class="filtro-proposta" data-filtro="RECUSADA" type="button">
+                            Recusadas
+                        </button>
 
                     </div>
 
-                    <!-- PROPOSTAS RECEBIDAS -->
+                    <!-- CARREGANDO -->
 
-                    <section class="propostas-section">
+                    <div id="propostasCarregando" class="estado-propostas">
 
-                        <div class="propostas-titulo">
+                        <div class="loader"></div>
 
-                            <div>
-                                <h2>Convites de clubes</h2>
+                        <p>Carregando suas propostas...</p>
 
-                                <p>
-                                    Clubes que selecionaram seu perfil para uma oportunidade.
-                                </p>
-                            </div>
+                    </div>
 
-                            <button
-                                type="button"
-                                class="btn-atualizar"
-                                id="btnAtualizar">
-                                ↻ Atualizar
-                            </button>
+                    <!-- ERRO -->
 
-                        </div>
+                    <div id="propostasErro" class="estado-propostas erro" hidden>
 
-                        <!-- FILTROS -->
+                        <div class="estado-icone">!</div>
 
-                        <div class="propostas-filtros">
+                        <h3>Não foi possível carregar as propostas</h3>
 
-                            <button
-                                class="filtro-proposta ativo"
-                                data-filtro="TODAS"
-                                type="button">
-                                Todas
-                            </button>
+                        <p id="mensagemErroPropostas">
+                            Verifique sua conexão e tente novamente.
+                        </p>
 
-                            <button
-                                class="filtro-proposta"
-                                data-filtro="PENDENTE"
-                                type="button">
-                                Pendentes
-                            </button>
+                        <button type="button" id="btnTentarNovamente" class="btn-retry">
+                            Tentar novamente
+                        </button>
 
-                            <button
-                                class="filtro-proposta"
-                                data-filtro="ACEITA"
-                                type="button">
-                                Aceitas
-                            </button>
+                    </div>
 
-                            <button
-                                class="filtro-proposta"
-                                data-filtro="RECUSADA"
-                                type="button">
-                                Recusadas
-                            </button>
+                    <!-- VAZIO -->
 
-                        </div>
+                    <div id="propostasVazias" class="estado-propostas" hidden>
 
-                        <!-- CARREGANDO -->
+                        <div class="estado-icone">✉</div>
 
-                        <div id="propostasCarregando" class="estado-propostas">
+                        <h3 id="tituloVazio">
+                            Você ainda não recebeu propostas
+                        </h3>
 
-                            <div class="loader"></div>
+                        <p id="textoVazio">
+                            Continue atualizando seu perfil e compartilhando
+                            seu desempenho. Quando um clube enviar um convite,
+                            ele aparecerá aqui.
+                        </p>
 
-                            <p>Carregando suas propostas...</p>
+                    </div>
 
-                        </div>
+                    <!-- LISTA -->
 
-                        <!-- ERRO -->
-
-                        <div
-                            id="propostasErro"
-                            class="estado-propostas erro"
-                            hidden>
-
-                            <div class="estado-icone">!</div>
-
-                            <h3>Não foi possível carregar as propostas</h3>
-
-                            <p id="mensagemErroPropostas">
-                                Verifique sua conexão e tente novamente.
-                            </p>
-
-                            <button
-                                type="button"
-                                id="btnTentarNovamente"
-                                class="btn-retry">
-                                Tentar novamente
-                            </button>
-
-                        </div>
-
-                        <!-- VAZIO -->
-
-                        <div
-                            id="propostasVazias"
-                            class="estado-propostas"
-                            hidden>
-
-                            <div class="estado-icone">✉</div>
-
-                            <h3 id="tituloVazio">
-                                Você ainda não recebeu propostas
-                            </h3>
-
-                            <p id="textoVazio">
-                                Continue atualizando seu perfil e compartilhando
-                                seu desempenho. Quando um clube enviar um convite,
-                                ele aparecerá aqui.
-                            </p>
-
-                        </div>
-
-                        <!-- LISTA -->
-
-                        <div
-                            id="listaPropostas"
-                            class="lista-propostas"
-                            hidden>
-                        </div>
-
-                    </section>
+                    <div id="listaPropostas" class="lista-propostas" hidden>
+                    </div>
 
                 </section>
 
-            </main>
+            </section>
 
-        </div>
+        </main>
 
-        <!-- MODAL DE CONFIRMAÇÃO -->
+    </div>
 
-        <div
-            class="modal-overlay"
-            id="modalProposta"
-            hidden>
+    <!-- MODAL DE CONFIRMAÇÃO -->
 
-            <div
-                class="modal-proposta"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="modalTitulo">
+    <div class="modal-overlay" id="modalProposta" hidden>
 
-                <button
-                    type="button"
-                    class="modal-fechar"
-                    id="fecharModal"
-                    aria-label="Fechar">
-                    ×
+        <div class="modal-proposta" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+
+            <button type="button" class="modal-fechar" id="fecharModal" aria-label="Fechar">
+                ×
+            </button>
+
+            <div class="modal-icone" id="modalIcone">✓</div>
+
+            <h2 id="modalTitulo">Confirmar ação</h2>
+
+            <p id="modalMensagem">
+                Deseja realmente continuar?
+            </p>
+
+            <div class="modal-acoes">
+
+                <button type="button" class="btn-cancelar" id="btnCancelarModal">
+                    Cancelar
                 </button>
 
-                <div class="modal-icone" id="modalIcone">✓</div>
-
-                <h2 id="modalTitulo">Confirmar ação</h2>
-
-                <p id="modalMensagem">
-                    Deseja realmente continuar?
-                </p>
-
-                <div class="modal-acoes">
-
-                    <button
-                        type="button"
-                        class="btn-cancelar"
-                        id="btnCancelarModal">
-                        Cancelar
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn-confirmar"
-                        id="btnConfirmarModal">
-                        Confirmar
-                    </button>
-
-                </div>
+                <button type="button" class="btn-confirmar" id="btnConfirmarModal">
+                    Confirmar
+                </button>
 
             </div>
 
         </div>
 
-        <!-- NOTIFICAÇÃO -->
+    </div>
 
-        <div
-            class="toast"
-            id="toast"
-            role="status"
-            aria-live="polite"
-            hidden>
-        </div>
+    <!-- NOTIFICAÇÃO -->
 
-        <script src="../js/account-atleta.js"></script>
-        <script src="../js/oportunidades.js"></script>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    </div>
 
-    </body>
+    <script src="../js/account-atleta.js"></script>
+    <script src="../js/oportunidades.js"></script>
+
+</body>
 
 </html>

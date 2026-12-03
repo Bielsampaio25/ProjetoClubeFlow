@@ -9,11 +9,20 @@
     <link rel="stylesheet" href="../css/colors.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/editar-perfil.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
 </head>
 
 <body>
     <div class="app">
-        <aside class="sidebar">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
             <div class="brand"><span class="brand-icon"></span><span>CLUB <em>FLOW</em></span></div>
             <div class="area-box">ÁREA DO <b>ATLETA</b></div>
             <p class="menu-title">MENU PRINCIPAL</p>
@@ -33,8 +42,22 @@
             </div>
             <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
         </aside>
+
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
         <main class="main">
             <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
+
                 <div class="breadcrumb">CLUB FLOW / <b>ATLETA</b></div>
                 <div class="account">
 
@@ -172,14 +195,12 @@
 
                                 <label>
                                     Altura (m)
-                                    <input type="text" id="altura" 
-                                        placeholder="Ex.: 1.78" required>
+                                    <input type="text" id="altura" placeholder="Ex.: 1.78" required>
                                 </label>
 
                                 <label>
                                     Peso (kg)
-                                    <input type="text" id="peso" placeholder="Ex.: 72"
-                                        required>
+                                    <input type="text" id="peso" placeholder="Ex.: 72" required>
                                 </label>
 
                                 <label>
@@ -202,14 +223,15 @@
                                 </label>
 
                                 <label> Bio
-                                    <textarea class="campo-texto" placeholder="Fale um pouco sobre você" rows="1" id="bio"></textarea>
+                                    <textarea class="campo-texto" placeholder="Fale um pouco sobre você" rows="1"
+                                        id="bio"></textarea>
                                 </label>
                             </div>
 
                             <p id="mensagem" role="status" aria-live="polite"></p>
 
                             <div class="acoes">
-                                <a href="perfil.html"  id="cancelar" class="btn">
+                                <a href="perfil.html" id="cancelar" class="btn">
                                     Cancelar
                                 </a>
 
