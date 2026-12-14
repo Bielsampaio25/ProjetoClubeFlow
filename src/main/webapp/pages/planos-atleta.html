@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
     <script src="../js/sidebar-mobile.js?v=1" defer></script>
     <link rel="stylesheet" href="../css/planos.css">
-    <script src="../js/planos.js" defer></script>
+    <script src="../js/planos.js?v=mp1" defer></script>
 </head>
 
 <body>
@@ -71,24 +71,15 @@
                 <article class="card plano-status"><p class="eyebrow">SEU PLANO ATUAL</p><h2 id="planoAtual">Carregando...</h2><div class="plano-consumo" id="consumoPlano"></div><p class="plano-aviso">Fotos e vídeos: consumo acumulado desde a implantação. Análises e oportunidades: renovação mensal.</p></article>
                 <p id="mensagemPlano" class="plano-mensagem" role="status" aria-live="polite"></p>
                 <div class="planos-grid" id="planosGrid" data-area="ATLETA"></div>
-                <p class="plano-aviso">Assinaturas em demonstração: nenhuma cobrança real é efetuada. Não informe dados de pagamento reais.</p>
+                <p class="plano-aviso" id="avisoPagamento">Pagamento seguro pelo Mercado Pago. Acesso por 30 dias, sem renovação automática.</p>
+                <button class="btn" id="verificarPagamento" type="button" hidden>Verificar meu último pagamento</button>
             </section>
             <dialog class="plano-modal" id="checkoutPlano" aria-labelledby="tituloCheckout">
                 <form id="formPlano">
-                    <p class="eyebrow">CHECKOUT DE DEMONSTRAÇÃO</p><h2 id="tituloCheckout"></h2>
-                    <p class="plano-aviso">Esta operação não cobra dinheiro. Não use dados reais.</p>
-                    <div id="pagamentoPlano">
-                        <label>Forma de pagamento<select id="metodoPlano"><option value="PIX">Pix</option><option value="CREDITO">Cartão de crédito</option><option value="DEBITO">Cartão de débito</option></select></label>
-                        <div id="pixPlano"><label>Pix copia e cola (fictício, não pagável)<textarea id="codigoPix" readonly rows="3"></textarea></label><button class="btn" type="button" id="copiarPix">Copiar código</button></div>
-                        <div id="cartaoPlano" hidden>
-                            <label>Nome fictício do titular<input value="USUARIO TESTE" maxlength="60" autocomplete="off"></label>
-                            <label>Número de teste<input id="numeroTeste" value="4242 4242 4242 4242" inputmode="numeric" maxlength="19" autocomplete="off"></label>
-                            <div class="linha"><label>Validade fictícia<input value="12/30" pattern="(0[1-9]|1[0-2])/[0-9]{2}" maxlength="5" autocomplete="off"></label><label>CVV fictício<input value="123" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off"></label></div>
-                            <p class="plano-aviso">Dados usados somente nesta tela. Não são enviados ou armazenados.</p>
-                        </div>
-                    </div>
+                    <p class="eyebrow">CHECKOUT SEGURO</p><h2 id="tituloCheckout"></h2>
+                    <p class="plano-aviso" id="textoCheckout"></p>
                     <p id="erroCheckout" class="plano-mensagem" role="status"></p>
-                    <div class="acoes"><button type="button" class="btn" id="fecharCheckout">Cancelar</button><button class="btn primary" id="confirmarPlano" type="submit">Confirmar ativação</button></div>
+                    <div class="acoes"><button type="button" class="btn" id="fecharCheckout">Cancelar</button><button class="btn primary" id="confirmarPlano" type="submit">Continuar</button></div>
                 </form>
             </dialog>
         </main>

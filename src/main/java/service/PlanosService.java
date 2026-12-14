@@ -53,8 +53,8 @@ public final class PlanosService {
                 chave(p,a); p.executeUpdate();
             }
         }
-        try (PreparedStatement p = c.prepareStatement("SELECT plano FROM flow_planos WHERE tipo=? AND usuario_id=?" + (lock ? " FOR UPDATE" : ""))) {
-            chave(p,a);
+        try (PreparedStatement p = c.prepareStatement("SELECT CASE WHEN plano='START' OR (valido_ate>now() AND EXISTS (SELECT 1 FROM flow_pagamentos pg WHERE pg.referencia=flow_planos.pagamento_ref AND pg.status='APROVADO' AND pg.tipo=flow_planos.tipo AND pg.usuario_id=flow_planos.usuario_id AND pg.plano=flow_planos.plano AND pg.modo_teste=?)) THEN plano ELSE 'START' END FROM flow_planos WHERE tipo=? AND usuario_id=?" + (lock ? " FOR UPDATE" : ""))) {
+            p.setBoolean(1,PagamentosService.teste()); p.setString(2,a.tipo()); p.setLong(3,a.id());
             try (ResultSet r = p.executeQuery()) { return r.next() ? Plano.valueOf(r.getString(1)) : Plano.START; }
         }
     }
@@ -86,26 +86,26 @@ public final class PlanosService {
             try (ResultSet r = p.executeQuery()) { return r.next() ? r.getLong(1) : 0; }
         }
     }
-    public static boolean demo() { return "true".equalsIgnoreCase(System.getenv("PLANOS_MODO_DEMO")); }
+    public static boolean demo() { return false; }
     public static Map<String,Object> estado(Conta a) throws SQLException {
         try (Connection c = conexao()) {
             Plano plano = lerPlano(c,a,false);
             Map<String,Object> recursos = new LinkedHashMap<>();
             for (String r : List.of("fotos","videos",a.tipo().equals("ATLETA") ? "analises" : "oportunidades"))
                 recursos.put(r, Map.of("usado",consumo(c,a,r),"limite",limite(plano,r)));
-            return Map.of("sucesso",true,"tipo",a.tipo(),"plano",plano.name(),"nome",nome(a,plano),"demo",demo(),"recursos",recursos);
+            return Map.of("sucesso",true,"tipo",a.tipo(),"plano",plano.name(),"nome",nome(a,plano),"demo",false,"pagamentoDisponivel",PagamentosService.disponivel(),"modoTeste",PagamentosService.teste(),"recursos",recursos);
         }
     }
     public static void comprar(Conta a, Plano plano, String metodo) throws SQLException {
         boolean gratuito = plano == Plano.START;
-        if (!gratuito && !demo()) throw new Bloqueio(403,"Pagamento real ainda não disponível.");
-        if (!(gratuito ? "GRATUITO".equals(metodo) : Set.of("PIX","CREDITO","DEBITO").contains(metodo)))
+        if (!gratuito) throw new Bloqueio(403,"Planos pagos exigem confirmação pelo Mercado Pago.");
+        if (!"GRATUITO".equals(metodo))
             throw new Bloqueio(400,"Método de pagamento inválido.");
         try (Connection c = conexao()) {
             c.setAutoCommit(false);
             try {
                 if (lerPlano(c,a,true) == plano) { c.rollback(); return; }
-                try (PreparedStatement p = c.prepareStatement("UPDATE flow_planos SET plano=?, atualizado_em=now() WHERE tipo=? AND usuario_id=?")) {
+                try (PreparedStatement p = c.prepareStatement("UPDATE flow_planos SET plano=?, valido_ate=NULL, pagamento_ref=NULL, atualizado_em=now() WHERE tipo=? AND usuario_id=?")) {
                     p.setString(1,plano.name()); p.setString(2,a.tipo()); p.setLong(3,a.id()); p.executeUpdate();
                 }
                 try (PreparedStatement p = c.prepareStatement("INSERT INTO flow_compras(tipo,usuario_id,plano,valor_centavos,metodo,status) VALUES (?,?,?,?,?,?)")) {

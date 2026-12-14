@@ -7,7 +7,7 @@
         const r = await fetch(API + (acao ? '?acao=' + encodeURIComponent(acao) : ''), {
             credentials: 'include', cache: 'no-store', ...opcoes
         });
-        const d = await r.json();
+        let d; try { d = await r.json(); } catch { throw new Error(`Resposta inválida do servidor (HTTP ${r.status}).`); }
         if (!r.ok || d.sucesso === false) throw new Error(d.mensagem || 'Erro ao consultar o plano.');
         return d;
     }
@@ -30,54 +30,58 @@
         const isClube = area === 'CLUBE';
         const planos = isClube ? clube : atleta;
         let estado, selecionado;
-        const modal = $('checkoutPlano'), form = $('formPlano'), metodo = $('metodoPlano');
+        const modal = $('checkoutPlano'), form = $('formPlano');
         const mensagem = $('mensagemPlano');
         function renderizar() {
             $('planoAtual').textContent = estado.nome;
             $('consumoPlano').replaceChildren(...Object.entries(estado.recursos).map(([r,v]) => {
                 const el = document.createElement('span'); el.textContent = `${nomes[r]}: ${v.usado} / ${v.limite < 0 ? 'ilimitado' : v.limite}`; return el;
             }));
-            $('planosGrid').innerHTML = planos.map(([p,v,recursos]) => `<article class="card plano-card ${p===estado.plano?'destaque':''}"><p class="eyebrow">${p===estado.plano?'PLANO ATUAL':'PLANO '+p}</p><h2>${nome(isClube,p)}</h2><div class="plano-preco">${moeda(v)} <small>/ mês</small></div><ul>${recursos.map(r=>`<li>${r}</li>`).join('')}</ul><button class="btn ${p==='PRO'?'primary':''}" data-plano="${p}" ${p===estado.plano || (v>0&&!estado.demo)?'disabled':''}>${p===estado.plano?'Plano ativo':v===0?'Selecionar Start':estado.demo?'Assinar plano':'Pagamento indisponível'}</button></article>`).join('');
+            $('planosGrid').innerHTML = planos.map(([p,v,recursos]) => `<article class="card plano-card ${p===estado.plano?'destaque':''}"><p class="eyebrow">${p===estado.plano?'PLANO ATUAL':'PLANO '+p}</p><h2>${nome(isClube,p)}</h2><div class="plano-preco">${moeda(v)} <small>/ 30 dias</small></div><ul>${recursos.map(r=>`<li>${r}</li>`).join('')}</ul><button class="btn ${p==='PRO'?'primary':''}" data-plano="${p}" ${p===estado.plano || (v>0&&!estado.pagamentoDisponivel)?'disabled':''}>${p===estado.plano?'Plano ativo':v===0?'Selecionar Start':estado.pagamentoDisponivel?'Assinar plano':'Pagamento indisponível'}</button></article>`).join('');
         }
-        function campos() {
-            const pago = selecionado[1] > 0;
-            $('pagamentoPlano').hidden = !pago;
-            $('pixPlano').hidden = !pago || metodo.value !== 'PIX';
-            $('cartaoPlano').hidden = !pago || metodo.value === 'PIX';
-            $('cartaoPlano').querySelectorAll('input').forEach(i=>{i.disabled=$('cartaoPlano').hidden; i.required=!i.disabled;});
-            // Placeholder deliberadamente não pagável. Trocar por código do provedor real.
-            $('codigoPix').value = `PIX-DEMONSTRACAO-SEM-VALOR-${selecionado[0]}-${Math.round(selecionado[1]*100)}`;
+        function atualizarAviso() {
+            $('verificarPagamento').hidden = !estado.pagamentoDisponivel;
+            $('avisoPagamento').textContent = estado.modoTeste
+                ? 'Mercado Pago em ambiente de teste. Utilize exclusivamente contas e cartões de teste.'
+                : 'Pagamento seguro pelo Mercado Pago. Acesso por 30 dias, sem renovação automática.';
         }
         $('planosGrid').addEventListener('click', e=>{
             const btn=e.target.closest('[data-plano]'); if(!btn || btn.disabled) return;
             selecionado=planos.find(p=>p[0]===btn.dataset.plano);
-            form.reset(); $('erroCheckout').textContent='';
+            $('erroCheckout').textContent='';
             $('tituloCheckout').textContent=nome(isClube,selecionado[0])+' · '+moeda(selecionado[1]);
-            campos(); modal.showModal();
+            $('textoCheckout').textContent=selecionado[1]===0
+                ? 'Ao ativar o Start, você perde imediatamente o acesso aos recursos pagos. Não há estorno automático.'
+                : (estado.modoTeste?'TESTE: use somente dados de teste. ':'')+'Você será direcionado ao Mercado Pago para escolher Pix ou cartão, conforme disponibilidade. Seu plano só será liberado após confirmação do pagamento. Acesso por 30 dias; sem cobrança recorrente.';
+            $('confirmarPlano').textContent=selecionado[1]===0?'Ativar Start':'Ir para pagamento';
+            modal.showModal();
         });
-        metodo.addEventListener('change',campos);
-        $('fecharCheckout').addEventListener('click',()=>{form.reset();modal.close();});
-        modal.addEventListener('close',()=>form.reset());
-        $('copiarPix').addEventListener('click',async()=>{
-            try {await navigator.clipboard.writeText($('codigoPix').value); $('erroCheckout').textContent='Código de demonstração copiado.';}
-            catch { $('codigoPix').select(); $('erroCheckout').textContent='Selecione e copie o código manualmente.'; }
-        });
+        $('fecharCheckout').addEventListener('click',()=>modal.close());
         form.addEventListener('submit',async e=>{
             e.preventDefault(); const btn=$('confirmarPlano'); btn.disabled=true;
             try {
-                // Não enviar nem armazenar dados de cartão. Apenas cartão fictício permitido.
-                const m=selecionado[1]===0?'GRATUITO':metodo.value;
-                if (m==='CREDITO'||m==='DEBITO') {
-                    if ($('numeroTeste').value.replace(/\s/g,'')!=='4242424242424242') throw new Error('Use somente o número de teste 4242 4242 4242 4242.');
-                }
-                const d=await api('',{method:'POST',headers:{'X-Flow-Checkout':'1'},body:new URLSearchParams({plano:selecionado[0],metodo:m})});
-                form.reset(); modal.close(); mensagem.textContent=d.mensagem;
-                estado=await api(); renderizar();
-            } catch(err) { (modal.open?$('erroCheckout'):mensagem).textContent=err.message; }
+                const d=await api('',{method:'POST',headers:{'X-Flow-Checkout':'1'},body:new URLSearchParams({plano:selecionado[0]})});
+                if(d.checkoutUrl){ location.assign(d.checkoutUrl); return; }
+                modal.close(); mensagem.textContent=d.mensagem; estado=await api(); renderizar(); atualizarAviso();
+            } catch(err) { $('erroCheckout').textContent=err.message; }
             finally {btn.disabled=false;}
         });
-        try {estado=await api(); if(estado.tipo!==area){location.replace(link(estado.tipo==='CLUBE'));return;}renderizar();}
-        catch(e){mensagem.textContent=e.message;}
+        const params=new URLSearchParams(location.search);
+        async function verificar(ref='') {
+            const btn=$('verificarPagamento'); btn.disabled=true;
+            mensagem.textContent='Verificando pagamento...';
+            try {
+                const d=await api('verificar',{method:'POST',headers:{'X-Flow-Checkout':'1'},body:new URLSearchParams({referencia:ref})});
+                estado=await api(); renderizar(); atualizarAviso(); mensagem.textContent=d.mensagem;
+            } catch(e){mensagem.textContent=e.message;}
+            finally {btn.disabled=false;}
+        }
+        $('verificarPagamento').addEventListener('click',()=>verificar(params.get('pedido')||''));
+        try {
+            estado=await api(); if(estado.tipo!==area){location.replace(link(estado.tipo==='CLUBE'));return;}
+            renderizar(); atualizarAviso();
+            if(params.has('pedido') && estado.pagamentoDisponivel) await verificar(params.get('pedido'));
+        } catch(e){mensagem.textContent=e.message;}
     }
     function aviso(el,texto,isClube=false){
         el.replaceChildren(document.createTextNode(texto+' ')); const a=document.createElement('a');a.href=link(isClube);a.textContent='Ver planos ↗';el.append(a);
