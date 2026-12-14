@@ -1,5 +1,7 @@
 const API_RANKING_URL = "../api/clube/ranking";
 
+let offsetRanking = 0;
+const paginaRanking = 100;
 let estadoFiltro = {
   tipo: "GERAL",
   categoria: "TODAS",
@@ -8,6 +10,8 @@ let estadoFiltro = {
 
 document.addEventListener("DOMContentLoaded", () => {
   configurarEventos();
+  document.getElementById("rankingAnterior").onclick = () => { offsetRanking = Math.max(0,offsetRanking-paginaRanking); carregarRanking(false); };
+  document.getElementById("rankingProximo").onclick = () => { offsetRanking += paginaRanking; carregarRanking(false); };
   carregarOpcoesFiltros();
   carregarRanking(false);
 });
@@ -26,6 +30,7 @@ function configurarEventos() {
         document.getElementById("selectPosicao").value = "TODAS";
       }
 
+      offsetRanking = 0;
       carregarRanking(false);
     });
   });
@@ -35,6 +40,7 @@ function configurarEventos() {
     if (estadoFiltro.categoria !== "TODAS" && estadoFiltro.tipo === "GERAL") {
       selecionarAba("POR_CATEGORIA");
     }
+    offsetRanking = 0;
     carregarRanking(false);
   });
 
@@ -43,6 +49,7 @@ function configurarEventos() {
     if (estadoFiltro.posicao !== "TODAS" && estadoFiltro.tipo === "GERAL") {
       selecionarAba("POR_POSICAO");
     }
+    offsetRanking = 0;
     carregarRanking(false);
   });
 
@@ -92,7 +99,8 @@ async function carregarRanking(exibirConfirmacaoAtualizacao) {
   const params = new URLSearchParams({
     tipo: estadoFiltro.tipo,
     categoria: estadoFiltro.categoria,
-    posicao: estadoFiltro.posicao
+    posicao: estadoFiltro.posicao,
+    limite: String(paginaRanking), offset: String(offsetRanking)
   });
 
   try {
@@ -110,6 +118,9 @@ async function carregarRanking(exibirConfirmacaoAtualizacao) {
     }
 
     const atletas = dados.atletas || [];
+    document.getElementById("paginacaoRanking").hidden = dados.top10 === true;
+    document.getElementById("rankingAnterior").disabled = offsetRanking === 0;
+    document.getElementById("rankingProximo").disabled = atletas.length < paginaRanking;
     if (atletas.length === 0) {
       mostrarStatus("info", "Nenhum atleta encontrado para os filtros selecionados.");
       tbody.innerHTML = `<tr><td colspan="7">Sem resultados para os critérios atuais.</td></tr>`;

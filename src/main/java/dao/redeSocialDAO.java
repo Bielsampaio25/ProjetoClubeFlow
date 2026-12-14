@@ -1,9 +1,5 @@
 package dao;
 
-import connection.ConnectionFactory;
-import java.sql.*;
-import java.util.*;
-import java.io.*;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -13,6 +9,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import connection.ConnectionFactory;
 
 public class redeSocialDAO {
 
@@ -316,83 +314,73 @@ public class redeSocialDAO {
     // PUBLICAR
     // =========================================================
 
-    public int publicar(
-            int idAtleta,
-            String texto,
-            List<Midia> midias) throws Exception {
-
+    public int publicar(int idAtleta, String texto, List<Midia> midias) throws Exception {
         try (Connection conn = conectar()) {
             conn.setAutoCommit(false);
+            try { int id = publicar(conn,idAtleta,texto,midias); conn.commit(); return id; }
+            catch (Exception e) { conn.rollback(); throw e; }
+        }
+    }
 
-            try {
-                int idPerfil = obterPerfil(conn, idAtleta);
-                String tipoPublicacao = "TEXTO";
+    public int publicar(Connection conn, int idAtleta, String texto, List<Midia> midias) throws Exception {
+        int idPerfil = obterPerfil(conn, idAtleta);
+        String tipoPublicacao = "TEXTO";
 
-                if (midias != null && !midias.isEmpty()) {
-                    tipoPublicacao = midias.stream()
-                            .anyMatch(m -> "VIDEO".equals(m.tipo))
-                            ? "VIDEO" : "FOTO";
+        if (midias != null && !midias.isEmpty()) {
+            tipoPublicacao = midias.stream()
+                    .anyMatch(m -> "VIDEO".equals(m.tipo))
+                    ? "VIDEO" : "FOTO";
+        }
+
+        String sql = """
+            INSERT INTO Publicacoes
+            (id_perfil,curtidas,qtd_comentarios,comentarios,
+             tipo_publicacao,data_publicacao)
+            VALUES (?,0,0,?,?,NOW())
+        """;
+
+        int idPublicacao;
+
+        try (PreparedStatement ps = conn.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setInt(1, idPerfil);
+            ps.setString(2, texto == null ? "" : texto);
+            ps.setString(3, tipoPublicacao);
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (!rs.next()) {
+                    throw new SQLException("Erro ao criar publicação.");
                 }
 
-                String sql = """
-                    INSERT INTO Publicacoes
-                    (id_perfil,curtidas,qtd_comentarios,comentarios,
-                     tipo_publicacao,data_publicacao)
-                    VALUES (?,0,0,?,?,NOW())
-                """;
-
-                int idPublicacao;
-
-                try (PreparedStatement ps = conn.prepareStatement(
-                        sql, Statement.RETURN_GENERATED_KEYS)) {
-
-                    ps.setInt(1, idPerfil);
-                    ps.setString(2, texto == null ? "" : texto);
-                    ps.setString(3, tipoPublicacao);
-
-                    ps.executeUpdate();
-
-                    try (ResultSet rs = ps.getGeneratedKeys()) {
-                        if (!rs.next()) {
-                            throw new SQLException("Erro ao criar publicação.");
-                        }
-
-                        idPublicacao = rs.getInt(1);
-                    }
-                }
-
-                if (midias != null && !midias.isEmpty()) {
-                    inserirMidias(conn, idPublicacao, midias);
-                }
-
-                atualizarContagemPublicacoes(conn, idPerfil);
-
-                int totalVideos = contarVideos(conn, idAtleta);
-                int totalFotos = contarFotos(conn, idAtleta);
-
-                registrarDesafio(
-                        conn, idAtleta,
-                        "Postar 3 vídeos",
-                        totalVideos
-                );
-
-                registrarDesafio(
-                        conn, idAtleta,
-                        "Postar uma foto em campo",
-                        totalFotos
-                );
-
-                conn.commit();
-
-                return idPublicacao;
-
-            } catch (Exception e) {
-                conn.rollback();
-                throw e;
-            } finally {
-                conn.setAutoCommit(true);
+                idPublicacao = rs.getInt(1);
             }
         }
+
+        if (midias != null && !midias.isEmpty()) {
+            inserirMidias(conn, idPublicacao, midias);
+        }
+
+        atualizarContagemPublicacoes(conn, idPerfil);
+
+        int totalVideos = contarVideos(conn, idAtleta);
+        int totalFotos = contarFotos(conn, idAtleta);
+
+        registrarDesafio(
+                conn, idAtleta,
+                "Postar 3 vídeos",
+                totalVideos
+        );
+
+        registrarDesafio(
+                conn, idAtleta,
+                "Postar uma foto em campo",
+                totalFotos
+        );
+
+        return idPublicacao;
     }
 
     private void inserirMidias(
@@ -1011,6 +999,10 @@ public class redeSocialDAO {
     // =========================================================
 
     public int publicarStory(int idAtleta, Midia midia) throws SQLException {
+        try (Connection conn = conectar()) { return publicarStory(conn,idAtleta,midia); }
+    }
+
+    public int publicarStory(Connection conn, int idAtleta, Midia midia) throws SQLException {
         if (midia == null || midia.arquivo == null
                 || midia.arquivo.length == 0) {
             throw new SQLException("Arquivo do story inválido.");
@@ -1020,11 +1012,10 @@ public class redeSocialDAO {
             INSERT INTO Stories
             (id_atleta,arquivo,nome_arquivo,mime_type,
              data_publicacao,data_expiracao)
-            VALUES (?,?,?,?,NOW(),DATE_ADD(NOW(),INTERVAL 24 HOUR))
+            VALUES (?,?,?,?,NOW(),NOW() + INTERVAL '24 hours')
         """;
 
-        try (Connection conn = conectar();
-             PreparedStatement ps = conn.prepareStatement(
+        try (PreparedStatement ps = conn.prepareStatement(
                      sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setInt(1, idAtleta);

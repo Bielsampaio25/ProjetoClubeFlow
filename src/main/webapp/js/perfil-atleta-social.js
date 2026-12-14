@@ -1,8 +1,7 @@
-
 console.log("ARQUIVO perfil-atleta-social.js FOI CARREGADO");
 
-const API_REDE_SOCIAL = "https://projetoclubeflow.onrender.com/RedeSocialController";
-const API_TIMELINE = "https://projetoclubeflow.onrender.com/api/social/timeline";
+const API_REDE_SOCIAL = "../RedeSocialController";
+const API_TIMELINE = "../api/social/timeline";
 const parametrosPerfil = new URLSearchParams(window.location.search);
 const idPerfilAtleta = parametrosPerfil.get("id");
 let perfilAtual = null;

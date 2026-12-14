@@ -1,8 +1,6 @@
 (() => {
-    // Caminho relativo no Tomcat (inclusive contexto local); domínio do Java no Vercel.
-    const URL_PERFIL = location.hostname.endsWith(".vercel.app")
-        ? "https://projetoclubeflow.onrender.com/perfilClube"
-        : new URL("../perfilClube", location.href).href;
+    // Caminho relativo no Tomcat ou proxy do Vercel.
+    const URL_PERFIL = "../perfilClube";
 
     const $ = id => document.getElementById(id);
     const form = $("formPerfilClube");

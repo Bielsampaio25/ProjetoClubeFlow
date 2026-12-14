@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", carregarEventos);
         const lista = document.getElementById("listaEventos");
 
         try {
-            const resposta = await fetch("../eventos");
+            const resposta = await fetch("../eventos", {credentials:"include"});
 
             if (resposta.status === 401) {
                 lista.innerHTML = `
@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", carregarEventos);
                 return;
             }
 
+            if (resposta.status === 403) {
+                lista.innerHTML = '<tr><td colspan="5">Busca regional disponível no Flow Pro ou Elite. <a href="planos-atleta.html">Ver planos</a></td></tr>';
+                return;
+            }
             if (!resposta.ok) {
                 throw new Error("Erro ao buscar eventos.");
             }
@@ -63,4 +67,3 @@ document.addEventListener("DOMContentLoaded", carregarEventos);
             month: "short"
         }).toUpperCase();
     }
-

@@ -1,5 +1,7 @@
 
 package controller;
+import service.PlanosService;
+import service.PlanosService.Bloqueio; 
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
@@ -37,12 +39,15 @@ public class eventoController extends HttpServlet {
         String email = (String) session.getAttribute("email");
 
         try {
+            PlanosService.exigir(PlanosService.conta(request,"ATLETA"),PlanosService.Plano.PRO);
             SporTicketsService service = new SporTicketsService();
 
             List<eventoModel> eventos = service.buscarEventos(email);
 
             response.getWriter().write(new Gson().toJson(eventos));
 
+        } catch (Bloqueio e) {
+            PlanosService.erro(response,e);
         } catch (Exception e) {
 
             getServletContext().log("Erro ao buscar eventos.", e);

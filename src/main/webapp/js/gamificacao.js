@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "https://projetoclubeflow.onrender.com";
+const API_BASE_URL = "..";
 const API_GAMIFICACAO = `${API_BASE_URL}/api/gamificacao`;
 
 const gamificacao = {

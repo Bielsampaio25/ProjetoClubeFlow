@@ -1,5 +1,5 @@
 (() => {
-    const API_BASE_URL = "https://projetoclubeflow.onrender.com";
+    const API_BASE_URL = "..";
     const URL_PERFIL = `${API_BASE_URL}/perfilAtleta`;
 
     function atualizarTextoPreservandoFilhos(elemento, valor) {

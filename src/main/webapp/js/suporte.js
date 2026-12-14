@@ -1,5 +1,5 @@
 const API_SUPORTE =
-    "https://projetoclubeflow.onrender.com/api/suporte";
+    "../api/suporte";
 
 const formulario = document.getElementById("formChat");
 const campoMensagem = document.getElementById("mensagem");

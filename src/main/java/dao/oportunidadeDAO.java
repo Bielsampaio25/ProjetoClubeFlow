@@ -36,49 +36,33 @@ public class oportunidadeDAO {
         }
     }
 
-    public Long cadastrarPropostaDirecionada(
-            oportunidadeModel oportunidade,
-            Long atletaDestinatarioId) throws SQLException {
-
-        if (atletaDestinatarioId == null || atletaDestinatarioId <= 0) {
-            throw new IllegalArgumentException("Atleta destinatário inválido.");
-        }
-
+    public Long cadastrarPropostaDirecionada(oportunidadeModel oportunidade, Long atletaDestinatarioId) throws SQLException {
         try (Connection conn = ConnectionFactory.getConnection()) {
-            if (conn == null) {
-                throw new SQLException("Não foi possível conectar ao banco de dados.");
-            }
-
-            boolean autoCommitOriginal = conn.getAutoCommit();
+            if (conn == null) throw new SQLException("Não foi possível conectar ao banco de dados.");
             conn.setAutoCommit(false);
-
-            try {
-                Long oportunidadeId = inserirOportunidade(
-                        conn, oportunidade, atletaDestinatarioId);
-
-                String sqlInscricao = "INSERT INTO inscricao_oportunidade ("
-                        + "oportunidade_id, atleta_id, status_candidatura, "
-                        + "status_resposta_proposta, data_inscricao"
-                        + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', 'PENDENTE', CURRENT_TIMESTAMP)";
-
-                try (PreparedStatement stmt = conn.prepareStatement(sqlInscricao)) {
-                    stmt.setLong(1, oportunidadeId);
-                    stmt.setLong(2, atletaDestinatarioId);
-                    stmt.executeUpdate();
-                }
-
-                conn.commit();
-                return oportunidadeId;
-
-            } catch (SQLException | RuntimeException ex) {
-                conn.rollback();
-                throw ex;
-            } finally {
-                conn.setAutoCommit(autoCommitOriginal);
-            }
+            try { Long id=cadastrarPropostaDirecionada(conn,oportunidade,atletaDestinatarioId); conn.commit(); return id; }
+            catch (SQLException | RuntimeException e) { conn.rollback(); throw e; }
         }
     }
 
+    public Long cadastrarPropostaDirecionada(Connection conn, oportunidadeModel oportunidade, Long atletaDestinatarioId) throws SQLException {
+        if (atletaDestinatarioId == null || atletaDestinatarioId <= 0) throw new IllegalArgumentException("Atleta destinatário inválido.");
+        Long oportunidadeId = inserirOportunidade(
+                conn, oportunidade, atletaDestinatarioId);
+
+        String sqlInscricao = "INSERT INTO inscricao_oportunidade ("
+                + "oportunidade_id, atleta_id, status_candidatura, "
+                + "status_resposta_proposta, data_inscricao"
+                + ") VALUES (?, ?, 'INSCRICAO_REALIZADA', 'PENDENTE', CURRENT_TIMESTAMP)";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sqlInscricao)) {
+            stmt.setLong(1, oportunidadeId);
+            stmt.setLong(2, atletaDestinatarioId);
+            stmt.executeUpdate();
+        }
+
+        return oportunidadeId;
+    }
 
     private Long inserirOportunidade(
             Connection conn,

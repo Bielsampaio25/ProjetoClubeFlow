@@ -1,9 +1,13 @@
 package dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 import connection.ConnectionFactory;
-import java.sql.*;
-import java.math.BigDecimal;
-import java.util.*;
 import models.rankingAtletaModel;
 
 public class rankingDAO {
@@ -23,7 +27,7 @@ public class rankingDAO {
             sql.append("AND LOWER(a.posicao_principal)=LOWER(?) ");
             ps.add(posicao);
         }
-        sql.append("ORDER BY xp_total DESC, a.nome ASC LIMIT ? OFFSET ?");
+        sql.append("ORDER BY xp_total DESC, a.nome ASC, a.id ASC LIMIT ? OFFSET ?");
         ps.add(limite);
         ps.add(offset);
         List<rankingAtletaModel> out = new ArrayList<>();

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Planos · Clube Flow</title>
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/colors.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
+    <script src="../js/sidebar-mobile.js?v=1" defer></script>
+    <link rel="stylesheet" href="../css/planos.css">
+    <script src="../js/planos.js" defer></script>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar" id="mobile-sidebar" aria-label="Menu de navegação">
+
+            <button type="button" class="mobile-menu-close" aria-label="Fechar menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
+            <div class="brand">
+                <span class="brand-icon"></span><span>CLUB <em>FLOW</em></span>
+            </div>
+            <div class="area-box">
+                ÁREA DO <b>CLUBE</b>
+            </div>
+            <p class="menu-title">MENU PRINCIPAL</p>
+            <nav class="menu">
+                <a href="dashboard-clube.html"><span>⌂</span>Painel</a>
+                <a href="ranking.html"><span>★</span>Ranking</a>
+                <a href="banco-talentos.html"><span>⌕</span>Banco de talentos</a>
+                <a href="enviarOportunidades.html"><span>✉</span>Enviar oportunidades</a>
+                <a href="rede-social-clube.html"><span>◌</span>Rede social</a>
+                <a href="perfil-clube.html"><span>◉</span>Perfil do clube</a>
+                <a class="active" href="planos-clube.html"><span>✦</span>Planos</a>
+            </nav>
+            <div class="side-actions">
+                <a href="configuracoes-clube.html">⚙ Configurações</a>
+                <a href="sair.html">↪Sair</a>
+            </div>
+            <a class="help-box" href="suporte.html"><b>Precisa de ajuda?</b>Fale com o suporte</a>
+        </aside>
+
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+
+        <main class="main">
+            <header class="topbar">
+
+                <button type="button" class="mobile-menu-toggle" aria-label="Abrir menu" aria-controls="mobile-sidebar"
+                    aria-expanded="false">
+
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+
+                </button>
+                <div class="breadcrumb">CLUB FLOW / <b>CLUBE</b></div>
+                <div class="account">
+                    <span id="nomeClubeAccount">Carregando...<small id="divisaoClubeAccount"
+                            style="display:block;color:var(--text-muted)">—</small></span><span class="avatar"
+                        id="avatarClube">CL</span>
+                </div>
+            </header>
+            <section class="page">
+                <div class="page-header"><div><p class="eyebrow">CLUBE / ASSINATURAS</p><h1>Planos</h1><p>Escolha o plano ideal para evoluir com o Clube Flow.</p></div></div>
+                <article class="card plano-status"><p class="eyebrow">SEU PLANO ATUAL</p><h2 id="planoAtual">Carregando...</h2><div class="plano-consumo" id="consumoPlano"></div><p class="plano-aviso">Fotos e vídeos: consumo acumulado desde a implantação. Análises e oportunidades: renovação mensal.</p></article>
+                <p id="mensagemPlano" class="plano-mensagem" role="status" aria-live="polite"></p>
+                <div class="planos-grid" id="planosGrid" data-area="CLUBE"></div>
+                <p class="plano-aviso">Assinaturas em demonstração: nenhuma cobrança real é efetuada. Não informe dados de pagamento reais.</p>
+            </section>
+            <dialog class="plano-modal" id="checkoutPlano" aria-labelledby="tituloCheckout">
+                <form id="formPlano">
+                    <p class="eyebrow">CHECKOUT DE DEMONSTRAÇÃO</p><h2 id="tituloCheckout"></h2>
+                    <p class="plano-aviso">Esta operação não cobra dinheiro. Não use dados reais.</p>
+                    <div id="pagamentoPlano">
+                        <label>Forma de pagamento<select id="metodoPlano"><option value="PIX">Pix</option><option value="CREDITO">Cartão de crédito</option><option value="DEBITO">Cartão de débito</option></select></label>
+                        <div id="pixPlano"><label>Pix copia e cola (fictício, não pagável)<textarea id="codigoPix" readonly rows="3"></textarea></label><button class="btn" type="button" id="copiarPix">Copiar código</button></div>
+                        <div id="cartaoPlano" hidden>
+                            <label>Nome fictício do titular<input value="USUARIO TESTE" maxlength="60" autocomplete="off"></label>
+                            <label>Número de teste<input id="numeroTeste" value="4242 4242 4242 4242" inputmode="numeric" maxlength="19" autocomplete="off"></label>
+                            <div class="linha"><label>Validade fictícia<input value="12/30" pattern="(0[1-9]|1[0-2])/[0-9]{2}" maxlength="5" autocomplete="off"></label><label>CVV fictício<input value="123" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off"></label></div>
+                            <p class="plano-aviso">Dados usados somente nesta tela. Não são enviados ou armazenados.</p>
+                        </div>
+                    </div>
+                    <p id="erroCheckout" class="plano-mensagem" role="status"></p>
+                    <div class="acoes"><button type="button" class="btn" id="fecharCheckout">Cancelar</button><button class="btn primary" id="confirmarPlano" type="submit">Confirmar ativação</button></div>
+                </form>
+            </dialog>
+        </main>
+    </div>
+    <script src="../js/account-clube.js"></script>
+</body>
+</html>

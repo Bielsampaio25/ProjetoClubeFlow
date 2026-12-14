@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="../css/banco-talentos-dinamico.css">
     <link rel="stylesheet" href="../css/sidebar-mobile.css?v=1">
     <script src="../js/sidebar-mobile.js?v=1" defer></script>
+    <link rel="stylesheet" href="../css/planos.css">
+    <script src="../js/planos.js" defer></script>
 </head>
 
 <body>
@@ -38,6 +40,7 @@
                 <a href="enviarOportunidades.html"><span>✉</span>Enviar oportunidades</a>
                 <a href="rede-social-clube.html"><span>◌</span>Rede social</a>
                 <a href="perfil-clube.html"><span>◉</span>Perfil do clube</a>
+                <a href="planos-clube.html"><span>✦</span>Planos</a>
             </nav>
             <div class="side-actions">
                 <a href="configuracoes-clube.html">⚙ Configurações</a>
@@ -70,6 +73,7 @@
                 </div>
             </header>
             <section class="page">
+                <p class="plano-mensagem" id="avisoPlano" role="status"></p>
                 <div class="page-header">
                     <div>
                         <p class="eyebrow">CLUBE / GAMIFICAÇÃO</p>
@@ -113,6 +117,7 @@
                         </tbody>
                     </table>
                 </div>
+            <div id="paginacaoRanking" hidden style="margin-top:12px"><button type="button" class="btn" id="rankingAnterior">Anterior</button> <button type="button" class="btn" id="rankingProximo">Próxima</button></div>
             </section>
         </main>
         <script src="../js/account-clube.js"></script>

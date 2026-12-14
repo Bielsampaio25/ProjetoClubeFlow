@@ -1,5 +1,7 @@
 
 package controller;
+import service.PlanosService;
+import service.PlanosService.Bloqueio; 
 
 import com.google.gson.Gson;
 import jakarta.servlet.ServletException;
@@ -53,10 +55,14 @@ public class bancoTalentosController extends HttpServlet {
         String acao = req.getParameter("acao");
 
         try {
+            var contaPlano = PlanosService.conta(req,"CLUBE");
+            boolean start = PlanosService.plano(contaPlano) == PlanosService.Plano.START;
 
             if ("filtros".equalsIgnoreCase(acao)) {
 
-                escreverJson(resp, service.obterOpcoesFiltros());
+                var opcoes = service.obterOpcoesFiltros();
+                if (start) { opcoes = new HashMap<>(opcoes); opcoes.remove("posicoes"); opcoes.remove("categorias"); }
+                escreverJson(resp, opcoes);
                 return;
             }
 
@@ -105,6 +111,10 @@ public class bancoTalentosController extends HttpServlet {
 
             String atributoTecnico = req.getParameter("atributo");
 
+            if (start && (PlanosService.filtro(posicao) || PlanosService.filtro(categoria) || idadeMin != null || idadeMax != null || PlanosService.filtro(atributoTecnico))) {
+                throw new Bloqueio(403,"Filtros avançados disponíveis no Clube Pro ou Elite.");
+            }
+            if (start) { posicao=null; categoria=null; idadeMin=null; idadeMax=null; atributoTecnico=null; }
             List<bancoTalentosModel> talentos =
                     service.buscarTalentosFiltrados(
                         estado,
@@ -124,6 +134,8 @@ public class bancoTalentosController extends HttpServlet {
 
             escreverJson(resp, resposta);
 
+        } catch (Bloqueio ex) {
+            PlanosService.erro(resp,ex);
         } catch (SQLException ex) {
 
             log("Erro SQL ao consultar banco de talentos.", ex);

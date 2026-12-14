@@ -91,56 +91,52 @@ public class timelineDAO {
     public long publicar(Ator a, String texto, List<Midia> files) throws SQLException {
         try (Connection c = ConnectionFactory.getConnection()) {
             c.setAutoCommit(false);
-            try {
-                String tipo = files.stream().anyMatch(f -> f.mime.startsWith("video/"))
-                        ? "VIDEO" : files.isEmpty() ? "TEXTO" : "FOTO";
-                long id;
-                try (PreparedStatement p = c.prepareStatement(
-                        "INSERT INTO TimelinePublicacoes(autor_tipo,autor_id,texto,tipo_publicacao) VALUES(?,?,?,?)",
-                        Statement.RETURN_GENERATED_KEYS)) {
-                    p.setObject(1, a.tipo, java.sql.Types.OTHER);
-                    p.setInt(2, a.id);
-                    p.setString(3, texto);
-                    p.setObject(4, tipo, java.sql.Types.OTHER);
-                    p.executeUpdate();
-                    try (ResultSet r = p.getGeneratedKeys()) {
-                        if (!r.next()) {
-                            throw new SQLException("ID da publicação não encontrado.");
-                        }
-                        id = r.getLong("id");
-                    }
+            try { long id=publicar(c,a,texto,files); c.commit(); return id; }
+            catch (SQLException | RuntimeException e) { c.rollback(); throw e; }
+        }
+    }
+
+    public long publicar(Connection c, Ator a, String texto, List<Midia> files) throws SQLException {
+        String tipo = files.stream().anyMatch(f -> f.mime.startsWith("video/"))
+                ? "VIDEO" : files.isEmpty() ? "TEXTO" : "FOTO";
+        long id;
+        try (PreparedStatement p = c.prepareStatement(
+                "INSERT INTO TimelinePublicacoes(autor_tipo,autor_id,texto,tipo_publicacao) VALUES(?,?,?,?)",
+                Statement.RETURN_GENERATED_KEYS)) {
+            p.setObject(1, a.tipo, java.sql.Types.OTHER);
+            p.setInt(2, a.id);
+            p.setString(3, texto);
+            p.setObject(4, tipo, java.sql.Types.OTHER);
+            p.executeUpdate();
+            try (ResultSet r = p.getGeneratedKeys()) {
+                if (!r.next()) {
+                    throw new SQLException("ID da publicação não encontrado.");
                 }
-                int ordem = 0;
-                for (Midia f : files) {
-                    try (PreparedStatement p = c.prepareStatement(
-                            "INSERT INTO TimelineMidias(publicacao_id,arquivo,nome_arquivo,mime_type,tipo,ordem) VALUES(?,?,?,?,?,?)")) {
-                        p.setLong(1, id);
-                        p.setBytes(2, f.bytes);
-                        p.setString(3, f.name);
-                        p.setString(4, f.mime);
-                        p.setObject(5, f.mime.startsWith("video/") ? "VIDEO" : "FOTO", java.sql.Types.OTHER);
-                        p.setInt(6, ordem);
-                        p.executeUpdate();
-                    }
-                    if ("ATLETA".equalsIgnoreCase(a.tipo)) {
-                        String acao = f.mime.startsWith("video/") ? "PUBLICAR_VIDEO"
-                                : f.mime.startsWith("image/") ? "PUBLICAR_FOTO" : null;
-                        if (acao != null) {
-                            new gamificacaoDAO().registrarEvento(c, a.id, acao, "TIMELINE:" + id + ":" + ordem);
-                        }
-                    }
-                    ordem++;
-                }
-                c.commit();
-                return id;
-            } catch (SQLException | RuntimeException e) {
-                c.rollback();
-                e.printStackTrace();
-                throw e;
-            } finally {
-                c.setAutoCommit(true);
+                id = r.getLong("id");
             }
         }
+        int ordem = 0;
+        for (Midia f : files) {
+            try (PreparedStatement p = c.prepareStatement(
+                    "INSERT INTO TimelineMidias(publicacao_id,arquivo,nome_arquivo,mime_type,tipo,ordem) VALUES(?,?,?,?,?,?)")) {
+                p.setLong(1, id);
+                p.setBytes(2, f.bytes);
+                p.setString(3, f.name);
+                p.setString(4, f.mime);
+                p.setObject(5, f.mime.startsWith("video/") ? "VIDEO" : "FOTO", java.sql.Types.OTHER);
+                p.setInt(6, ordem);
+                p.executeUpdate();
+            }
+            if ("ATLETA".equalsIgnoreCase(a.tipo)) {
+                String acao = f.mime.startsWith("video/") ? "PUBLICAR_VIDEO"
+                        : f.mime.startsWith("image/") ? "PUBLICAR_FOTO" : null;
+                if (acao != null) {
+                    new gamificacaoDAO().registrarEvento(c, a.id, acao, "TIMELINE:" + id + ":" + ordem);
+                }
+            }
+            ordem++;
+        }
+        return id;
     }
 
     public boolean curtir(Ator a, long post) throws SQLException {
@@ -199,7 +195,11 @@ public class timelineDAO {
     }
 
     public void story(Ator a, Midia m) throws SQLException {
-        try (Connection c = ConnectionFactory.getConnection(); PreparedStatement p = c.prepareStatement("INSERT INTO TimelineStories(ator_tipo,ator_id,arquivo,nome_arquivo,mime_type,expira_em) VALUES(?,?,?,?,?,NOW() + INTERVAL '24 hours')")) {
+        try (Connection c = ConnectionFactory.getConnection()) { story(c,a,m); }
+    }
+
+    public void story(Connection c, Ator a, Midia m) throws SQLException {
+        try (PreparedStatement p = c.prepareStatement("INSERT INTO TimelineStories(ator_tipo,ator_id,arquivo,nome_arquivo,mime_type,expira_em) VALUES(?,?,?,?,?,NOW() + INTERVAL '24 hours')")) {
             p.setObject(1, a.tipo, java.sql.Types.OTHER);
             p.setInt(2, a.id);
             p.setBytes(3, m.bytes);

@@ -1,6 +1,6 @@
 
 (() => {
-    const API = "https://projetoclubeflow.onrender.com/api/clube/banco-talentos";
+    const API = "../api/clube/banco-talentos";
 
     const ids = {
         estado: "estado",
@@ -372,7 +372,7 @@
 
             if (status) {
                 status.textContent =
-                    "Não foi possível carregar atletas.";
+                    erro.message || "Não foi possível carregar atletas.";
             }
 
             if (lista) {

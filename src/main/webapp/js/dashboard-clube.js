@@ -1,5 +1,5 @@
 (() => {
-    const API = "https://projetoclubeflow.onrender.com/api/dashboard-clube";
+    const API = "../api/dashboard-clube";
     const $ = id => document.getElementById(id);
     const numero = valor => valor == null ? "—" : Number(valor).toLocaleString("pt-BR");
     const texto = (id, valor) => {

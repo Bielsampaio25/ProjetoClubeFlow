@@ -1,6 +1,6 @@
 
 
-const API_ANALISE = "https://projetoclubeflow.onrender.com/api/desempenho";
+const API_ANALISE = "../api/desempenho";
 
 const inputDocumento = document.getElementById("documentoDesempenho");
 const arquivoSelecionado = document.getElementById("arquivoSelecionado");

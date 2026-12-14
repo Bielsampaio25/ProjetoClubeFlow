@@ -1,4 +1,6 @@
 package controller;
+import service.PlanosService;
+import service.PlanosService.Bloqueio; 
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -51,6 +53,7 @@ public class oportunidadeController extends HttpServlet {
         try {
             // Busca usada pela tela do clube. Não redireciona para login.
             if ("buscarAtletas".equalsIgnoreCase(acao)) {
+                PlanosService.conta(req,"CLUBE");
                 List<Map<String, Object>> atletas =
                         oportunidadeService.listarAtletasParaClube(req.getParameter("busca"));
                 escreverJson(resp, atletas);
@@ -107,6 +110,8 @@ public class oportunidadeController extends HttpServlet {
                     escreverJson(resp, erro("Ação inválida."));
                 }
             }
+        } catch (Bloqueio ex) {
+            PlanosService.erro(resp,ex);
         } catch (SQLException ex) {
             getServletContext().log("Erro GET api/oportunidades", ex);
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
@@ -168,7 +173,8 @@ public class oportunidadeController extends HttpServlet {
             }
 
             if ("enviarProposta".equalsIgnoreCase(acao)) {
-                Long clubeId = obterClubeId(req.getSession(false));
+                var contaPlano = PlanosService.conta(req,"CLUBE");
+                Long clubeId = contaPlano.id();
                 if (clubeId == null) {
                     resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                     escreverJson(resp, erro("Não foi possível identificar o clube da sessão. Entre novamente na conta do clube."));
@@ -183,7 +189,10 @@ public class oportunidadeController extends HttpServlet {
                 }
 
                 oportunidadeModel oportunidade = montarOportunidade(req, clubeId);
-                oportunidadeService.enviarPropostaParaAtleta(oportunidade, atletaDestinatarioId);
+                try (var reserva = PlanosService.reservar(contaPlano,"oportunidades",1)) {
+                    oportunidadeService.enviarPropostaParaAtleta(reserva.conexao(),oportunidade, atletaDestinatarioId);
+                    reserva.confirmar();
+                }
 
                 Map<String, Object> resposta = new HashMap<>();
                 resposta.put("sucesso", true);
@@ -217,6 +226,8 @@ public class oportunidadeController extends HttpServlet {
             resposta.put("mensagem", "Inscrição realizada com sucesso.");
             escreverJson(resp, resposta);
 
+        } catch (Bloqueio ex) {
+            PlanosService.erro(resp,ex);
         } catch (IllegalStateException ex) {
             resp.setStatus(HttpServletResponse.SC_CONFLICT);
             escreverJson(resp, erro(ex.getMessage()));

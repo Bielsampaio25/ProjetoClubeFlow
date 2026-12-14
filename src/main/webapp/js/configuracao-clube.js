@@ -1,5 +1,5 @@
 
-const API_CONFIG_URL = "https://projetoclubeflow.onrender.com/api/clube/configuracoes";
+const API_CONFIG_URL = "../api/clube/configuracoes";
 
 let estadoAtualConfig = {};
 

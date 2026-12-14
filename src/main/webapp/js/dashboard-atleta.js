@@ -1,6 +1,6 @@
 
 (() => {
-    const API = "https://projetoclubeflow.onrender.com/api/dashboard-atleta";
+    const API = "../api/dashboard-atleta";
 
     const texto = (id, valor, fallback = "—") => {
         const elemento = document.getElementById(id);

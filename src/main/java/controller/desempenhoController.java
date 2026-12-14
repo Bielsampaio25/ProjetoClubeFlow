@@ -1,4 +1,6 @@
 package controller;
+import service.PlanosService;
+import service.PlanosService.Bloqueio; 
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -109,6 +111,7 @@ public class desempenhoController extends HttpServlet {
         String email = String.valueOf(sessao.getAttribute("email"));
 
         try {
+            var conta = PlanosService.conta(request,"ATLETA");
 
             Part arquivo = request.getPart("arquivo");
 
@@ -176,6 +179,7 @@ public class desempenhoController extends HttpServlet {
                     .POST(HttpRequest.BodyPublishers.ofByteArray(corpoRequisicao))
                     .build();
 
+            try (var reserva = PlanosService.reservar(conta,"analises",1)) {
             HttpResponse<String> respostaPython = CLIENTE.send(
                     requisicaoPython,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
@@ -215,7 +219,7 @@ public class desempenhoController extends HttpServlet {
 
             try {
 
-                boolean salvo = dao.salvarAnalise(email, resultadoIA);
+                boolean salvo = dao.salvarAnalise(reserva.conexao(),email, resultadoIA);
 
                 if (!salvo) {
                     response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
@@ -236,9 +240,18 @@ public class desempenhoController extends HttpServlet {
                 return;
             }
 
+            reserva.registrarEvolucao(resultadoIA);
+            reserva.confirmar();
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(respostaPython.body());
+            }
 
+        } catch (Bloqueio e) {
+            PlanosService.erro(response,e);
+        } catch (SQLException e) {
+            log("Erro ao validar consumo",e);
+            response.setStatus(500);
+            response.getWriter().write("{\"sucesso\":false,\"mensagem\":\"Não foi possível registrar o consumo do plano.\"}");
         } catch (IllegalStateException e) {
 
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

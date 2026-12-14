@@ -1,12 +1,14 @@
 package service;
 
-import dao.inscricaoOportunidadeDAO;
-import dao.oportunidadeDAO;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+
+import dao.inscricaoOportunidadeDAO;
+import dao.oportunidadeDAO;
 import models.inscricaoModel;
 import models.oportunidadeModel;
 
@@ -256,6 +258,29 @@ public class oportunidadeService {
         oportunidade.setStatusOportunidade("ABERTA");
 
         oportunidadeDao.cadastrarPropostaDirecionada(
+                oportunidade,
+                atletaDestinatarioId
+        );
+    }
+
+    public void enviarPropostaParaAtleta(
+            Connection conn,
+            oportunidadeModel oportunidade,
+            Long atletaDestinatarioId
+    ) throws SQLException {
+
+        if (atletaDestinatarioId == null || atletaDestinatarioId <= 0) {
+            throw new IllegalArgumentException(
+                    "Selecione um atleta válido para receber a proposta."
+            );
+        }
+
+        validarOportunidade(oportunidade);
+
+        oportunidade.setStatusOportunidade("ABERTA");
+
+        oportunidadeDao.cadastrarPropostaDirecionada(
+                conn,
                 oportunidade,
                 atletaDestinatarioId
         );

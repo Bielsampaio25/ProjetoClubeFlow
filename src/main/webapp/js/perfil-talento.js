@@ -1,6 +1,6 @@
 (() => {
     const id = new URLSearchParams(location.search).get("id");
-    const API = "https://projetoclubeflow.onrender.com/api/clube/banco-talentos";
+    const API = "../api/clube/banco-talentos";
 
     const set = (key, val) => {
         const el = document.getElementById(key);

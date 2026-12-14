@@ -15,6 +15,15 @@ import connection.ConnectionFactory;
 public class desempenhoDAO {
 
     public boolean salvarAnalise(String email, JsonObject respostaIA) throws SQLException {
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            if (conn == null) throw new SQLException("Banco indisponível");
+            conn.setAutoCommit(false);
+            try { boolean salvo=salvarAnalise(conn,email,respostaIA); conn.commit(); return salvo; }
+            catch (SQLException | RuntimeException e) { conn.rollback(); throw e; }
+        }
+    }
+
+    public boolean salvarAnalise(Connection conn, String email, JsonObject respostaIA) throws SQLException {
 
         if (email == null || email.isBlank() || respostaIA == null) {
             throw new IllegalArgumentException("Dados da análise inválidos.");
@@ -62,110 +71,86 @@ public class desempenhoDAO {
 
         double notaMedia = decimal(avaliacoes, "nota_media", "nota_geral", "nota_desempenho", "pontuacao", "score");
 
-        try (Connection conn = ConnectionFactory.getConnection()) {
+        int idAtleta = buscarIdAtleta(conn, email);
 
-            conn.setAutoCommit(false);
-
-            try {
-
-                int idAtleta = buscarIdAtleta(conn, email);
-
-                if (idAtleta == -1) {
-                    throw new SQLException("Atleta não encontrado para o e-mail informado.");
-                }
-
-                String sql = """
-                    INSERT INTO Desempenho (
-                        jogos, gols, finalizacoes, assistencias,
-                        nota_media, sequencia_jogos,
-                        finalizacoes_certas, precisao_finalizacao,
-                        passes_totais, passes_certos, precisao_passes,
-                        dribles_totais, dribles_certos, precisao_dribles,
-                        velocidade_maxima, velocidade_media,
-                        distancia_media, distancia_alta_intensidade,
-                        teste_cooper, minutos_jogados, ultima_analise,
-                        id_atleta
-                    )
-                    VALUES (
-                        ?, ?, ?, ?, ?, 0,
-                        ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?, NOW(),
-                        ?
-                    )
-                    ON CONFLICT (id_atleta) DO UPDATE SET
-                        jogos = EXCLUDED.jogos,
-                        gols = EXCLUDED.gols,
-                        finalizacoes = EXCLUDED.finalizacoes,
-                        assistencias = EXCLUDED.assistencias,
-                        nota_media = EXCLUDED.nota_media,
-                        finalizacoes_certas = EXCLUDED.finalizacoes_certas,
-                        precisao_finalizacao = EXCLUDED.precisao_finalizacao,
-                        passes_totais = EXCLUDED.passes_totais,
-                        passes_certos = EXCLUDED.passes_certos,
-                        precisao_passes = EXCLUDED.precisao_passes,
-                        dribles_totais = EXCLUDED.dribles_totais,
-                        dribles_certos = EXCLUDED.dribles_certos,
-                        precisao_dribles = EXCLUDED.precisao_dribles,
-                        velocidade_maxima = EXCLUDED.velocidade_maxima,
-                        velocidade_media = EXCLUDED.velocidade_media,
-                        distancia_media = EXCLUDED.distancia_media,
-                        distancia_alta_intensidade = EXCLUDED.distancia_alta_intensidade,
-                        teste_cooper = EXCLUDED.teste_cooper,
-                        minutos_jogados = EXCLUDED.minutos_jogados,
-                        ultima_analise = NOW()
-                    """;
-
-                try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-                    stmt.setInt(1, jogos);
-                    stmt.setInt(2, gols);
-                    stmt.setInt(3, finalizacoes);
-                    stmt.setInt(4, assistencias);
-                    stmt.setDouble(5, notaMedia);
-                    stmt.setInt(6, finalizacoesCertas);
-                    stmt.setDouble(7, precisaoFinalizacao);
-                    stmt.setInt(8, passesTotais);
-                    stmt.setInt(9, passesCertos);
-                    stmt.setDouble(10, precisaoPasses);
-                    stmt.setInt(11, driblesTotais);
-                    stmt.setInt(12, driblesCertos);
-                    stmt.setDouble(13, precisaoDribles);
-                    stmt.setDouble(14, velocidadeMaxima);
-                    stmt.setDouble(15, velocidadeMedia);
-                    stmt.setDouble(16, distanciaMedia);
-                    stmt.setDouble(17, distanciaAltaIntensidade);
-                    stmt.setDouble(18, cooper);
-                    stmt.setInt(19, minutos);
-                    stmt.setInt(20, idAtleta);
-
-                    stmt.executeUpdate();
-                }
-
-                int idDesempenho = buscarIdDesempenho(conn, idAtleta);
-
-                salvarAvaliacoesTecnicas(conn, idAtleta, avaliacoes);
-                salvarSugestoes(conn, idDesempenho, respostaIA);
-
-                conn.commit();
-
-                return true;
-
-            } catch (Exception e) {
-
-                conn.rollback();
-                e.printStackTrace();
-
-                if (e instanceof SQLException) {
-                    throw (SQLException) e;
-                }
-
-                throw new SQLException("Erro ao salvar a análise de desempenho.", e);
-
-            } finally {
-                conn.setAutoCommit(true);
-            }
+        if (idAtleta == -1) {
+            throw new SQLException("Atleta não encontrado para o e-mail informado.");
         }
+
+        String sql = """
+            INSERT INTO Desempenho (
+                jogos, gols, finalizacoes, assistencias,
+                nota_media, sequencia_jogos,
+                finalizacoes_certas, precisao_finalizacao,
+                passes_totais, passes_certos, precisao_passes,
+                dribles_totais, dribles_certos, precisao_dribles,
+                velocidade_maxima, velocidade_media,
+                distancia_media, distancia_alta_intensidade,
+                teste_cooper, minutos_jogados, ultima_analise,
+                id_atleta
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, 0,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, NOW(),
+                ?
+            )
+            ON CONFLICT (id_atleta) DO UPDATE SET
+                jogos = EXCLUDED.jogos,
+                gols = EXCLUDED.gols,
+                finalizacoes = EXCLUDED.finalizacoes,
+                assistencias = EXCLUDED.assistencias,
+                nota_media = EXCLUDED.nota_media,
+                finalizacoes_certas = EXCLUDED.finalizacoes_certas,
+                precisao_finalizacao = EXCLUDED.precisao_finalizacao,
+                passes_totais = EXCLUDED.passes_totais,
+                passes_certos = EXCLUDED.passes_certos,
+                precisao_passes = EXCLUDED.precisao_passes,
+                dribles_totais = EXCLUDED.dribles_totais,
+                dribles_certos = EXCLUDED.dribles_certos,
+                precisao_dribles = EXCLUDED.precisao_dribles,
+                velocidade_maxima = EXCLUDED.velocidade_maxima,
+                velocidade_media = EXCLUDED.velocidade_media,
+                distancia_media = EXCLUDED.distancia_media,
+                distancia_alta_intensidade = EXCLUDED.distancia_alta_intensidade,
+                teste_cooper = EXCLUDED.teste_cooper,
+                minutos_jogados = EXCLUDED.minutos_jogados,
+                ultima_analise = NOW()
+            """;
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, jogos);
+            stmt.setInt(2, gols);
+            stmt.setInt(3, finalizacoes);
+            stmt.setInt(4, assistencias);
+            stmt.setDouble(5, notaMedia);
+            stmt.setInt(6, finalizacoesCertas);
+            stmt.setDouble(7, precisaoFinalizacao);
+            stmt.setInt(8, passesTotais);
+            stmt.setInt(9, passesCertos);
+            stmt.setDouble(10, precisaoPasses);
+            stmt.setInt(11, driblesTotais);
+            stmt.setInt(12, driblesCertos);
+            stmt.setDouble(13, precisaoDribles);
+            stmt.setDouble(14, velocidadeMaxima);
+            stmt.setDouble(15, velocidadeMedia);
+            stmt.setDouble(16, distanciaMedia);
+            stmt.setDouble(17, distanciaAltaIntensidade);
+            stmt.setDouble(18, cooper);
+            stmt.setInt(19, minutos);
+            stmt.setInt(20, idAtleta);
+
+            stmt.executeUpdate();
+        }
+
+        int idDesempenho = buscarIdDesempenho(conn, idAtleta);
+
+        salvarAvaliacoesTecnicas(conn, idAtleta, avaliacoes);
+        salvarSugestoes(conn, idDesempenho, respostaIA);
+
+        return true;
     }
 
     private void salvarAvaliacoesTecnicas(

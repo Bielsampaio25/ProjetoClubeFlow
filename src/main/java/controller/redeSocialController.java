@@ -1,4 +1,6 @@
 package controller;
+import service.PlanosService;
+import service.PlanosService.Bloqueio; 
 
 import dao.redeSocialDAO;
 import dao.redeSocialDAO.Midia;
@@ -306,7 +308,7 @@ public class redeSocialController extends HttpServlet {
 
         try {
 
-            int atleta = obterAtleta(request);
+            int atleta = Math.toIntExact(PlanosService.conta(request, "ATLETA").id());
             String acao = request.getParameter("acao");
 
             if (acao == null || acao.trim().isEmpty()) {
@@ -366,11 +368,11 @@ public class redeSocialController extends HttpServlet {
                         return;
                     }
 
-                    int idPublicacao = dao.publicar(
-                            atleta,
-                            texto,
-                            midias
-                    );
+                    int idPublicacao;
+                    try (var reserva = PlanosService.midias(new PlanosService.Conta("ATLETA", atleta), midias.stream().map(m -> m.mime).toList())) {
+                        idPublicacao = dao.publicar(reserva.conexao(),atleta, texto, midias);
+                        reserva.confirmar();
+                    }
 
                     Map<String, Object> resultado
                             = sucesso("Publicação realizada com sucesso.");
@@ -482,10 +484,11 @@ public class redeSocialController extends HttpServlet {
                         return;
                     }
 
-                    int idStory = dao.publicarStory(
-                            atleta,
-                            midia
-                    );
+                    int idStory;
+                    try (var reserva = PlanosService.midias(new PlanosService.Conta("ATLETA", atleta), List.of(midia.mime))) {
+                        idStory = dao.publicarStory(reserva.conexao(),atleta, midia);
+                        reserva.confirmar();
+                    }
 
                     Map<String, Object> resultado
                             = sucesso("Story publicado com sucesso.");
@@ -533,6 +536,8 @@ public class redeSocialController extends HttpServlet {
                 }
             }
 
+        } catch (Bloqueio e) {
+            PlanosService.erro(response,e);
         } catch (IllegalArgumentException e) {
 
             erro(

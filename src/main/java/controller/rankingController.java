@@ -1,4 +1,5 @@
 package controller;
+import service.PlanosService;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -45,8 +46,9 @@ public class rankingController extends HttpServlet {
 
         String acao = req.getParameter("acao");
         try {
+            boolean start = PlanosService.plano(new PlanosService.Conta("CLUBE",clubeId)) == PlanosService.Plano.START;
             if ("filtros".equalsIgnoreCase(acao)) {
-                escreverJson(resp, rankingService.obterOpcoesFiltros());
+                escreverJson(resp, start ? Map.of("categorias",List.of(),"posicoes",List.of()) : rankingService.obterOpcoesFiltros());
                 return;
             }
 
@@ -56,6 +58,7 @@ public class rankingController extends HttpServlet {
             Integer limite = parseInt(req.getParameter("limite"));
             Integer offset = parseInt(req.getParameter("offset"));
 
+            if (start) { tipo = "GERAL"; categoria = null; posicao = null; limite = 10; offset = 0; }
             List<rankingAtletaModel> ranking = rankingService.buscarClassificacao(
                     clubeId, tipo, categoria, posicao, limite, offset
             );
@@ -64,6 +67,7 @@ public class rankingController extends HttpServlet {
             resposta.put("sucesso", true);
             resposta.put("atualizadoEm", LocalDateTime.now().toString());
             resposta.put("atletas", ranking);
+            resposta.put("top10", start);
             escreverJson(resp, resposta);
         } catch (SQLException ex) {
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
