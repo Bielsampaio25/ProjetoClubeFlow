@@ -6,7 +6,7 @@ WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+RUN mvn -U -B -e clean package -DskipTests
 
 FROM tomcat:11-jdk21
 
