@@ -1,4 +1,9 @@
-/target/
-
- *.sql
- 
+.git
+target
+.vscode
+nbproject
+**/.env
+**/.env.*
+**/__pycache__
+**/.venv
+**/venv

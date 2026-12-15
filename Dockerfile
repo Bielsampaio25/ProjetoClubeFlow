@@ -1,12 +1,12 @@
-
 FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
 COPY pom.xml .
+COPY settings.xml .
 COPY src ./src
 
-RUN mvn -U -B -e clean package -DskipTests
+RUN rm -rf target && mvn -s settings.xml -U -B package -DskipTests
 
 FROM tomcat:11-jdk21
 
