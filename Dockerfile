@@ -6,7 +6,10 @@ COPY pom.xml .
 COPY settings.xml .
 COPY src ./src
 
-RUN rm -rf target && mvn -s settings.xml -U -B package -DskipTests
+RUN curl -fSL -o /tmp/plugin.pom \
+    https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-resources-plugin/3.4.0/maven-resources-plugin-3.4.0.pom
+
+RUN mvn -s settings.xml -U -B -e clean package -DskipTests
 
 FROM tomcat:11-jdk21
 
@@ -16,4 +19,4 @@ COPY --from=build /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "sed -i 's/port=\"8080\"/port=\"${PORT:-8080}\"/g' /usr/local/tomcat/conf/server.xml && catalina.sh run"]
+CMD ["sh", "-c", "sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/g\" /usr/local/tomcat/conf/server.xml && catalina.sh run"]
